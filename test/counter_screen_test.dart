@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pushup_tracker/models/workout_session.dart';
+import 'package:pushup_tracker/screens/counter_screen.dart';
+import 'package:pushup_tracker/services/progression.dart';
+import 'package:pushup_tracker/services/proximity_rep_counter.dart';
+
+void main() {
+  testWidgets('counter shows 0 and the target line on open', (tester) async {
+    final counter = FakeRepCounter();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CounterScreen(
+          counter: counter,
+          initialPlan: const ProgressivePlan(currentReps: 8, sets: 3),
+          onSessionComplete: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '0');
+    expect(find.textContaining('Target: 8 reps x 3 sets'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+  });
+
+  testWidgets('emitted reps increment the live total and set counter', (
+    tester,
+  ) async {
+    final counter = FakeRepCounter();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CounterScreen(
+          counter: counter,
+          initialPlan: const ProgressivePlan(currentReps: 8, sets: 3),
+          onSessionComplete: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    counter.emitRep();
+    await tester.pump();
+    expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '1');
+
+    counter.emitRep();
+    counter.emitRep();
+    await tester.pump();
+    expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '3');
+    expect(find.textContaining('set: 3'), findsOneWidget);
+  });
+
+  testWidgets('undo decrements the total and set counter', (tester) async {
+    final counter = FakeRepCounter();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CounterScreen(
+          counter: counter,
+          initialPlan: const ProgressivePlan(currentReps: 8, sets: 3),
+          onSessionComplete: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    counter.emitRep();
+    counter.emitRep();
+    counter.emitRep();
+    await tester.pump();
+    expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '3');
+
+    await tester.tap(find.text('-1'));
+    await tester.pump();
+    expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '2');
+  });
+
+  testWidgets('End set records the set and resets the set counter', (
+    tester,
+  ) async {
+    final counter = FakeRepCounter();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CounterScreen(
+          counter: counter,
+          initialPlan: const ProgressivePlan(currentReps: 8, sets: 3),
+          onSessionComplete: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    counter.emitRep();
+    counter.emitRep();
+    counter.emitRep();
+    counter.emitRep();
+    await tester.pump();
+    expect(find.textContaining('set: 4'), findsOneWidget);
+
+    await tester.tap(find.text('End set'));
+    await tester.pump();
+    expect(find.textContaining('set: 0'), findsOneWidget);
+    expect(find.widgetWithText(Chip, '1: 4'), findsOneWidget);
+  });
+
+  testWidgets('Done calls onSessionComplete with the session and pops', (
+    tester,
+  ) async {
+    final counter = FakeRepCounter();
+    WorkoutSession? capturedSession;
+    ProgressivePlan? capturedPlan;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CounterScreen(
+                      counter: counter,
+                      initialPlan: const ProgressivePlan(
+                        currentReps: 12,
+                        sets: 3,
+                        minReps: 8,
+                        maxReps: 12,
+                      ),
+                      onSessionComplete: (session, newPlan) {
+                        capturedSession = session;
+                        capturedPlan = newPlan;
+                      },
+                    ),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    // Two sets: 12 + 12, then End set twice and Done.
+    for (var i = 0; i < 12; i++) {
+      counter.emitRep();
+    }
+    await tester.pump();
+    await tester.tap(find.text('End set'));
+    await tester.pump();
+    for (var i = 0; i < 12; i++) {
+      counter.emitRep();
+    }
+    await tester.pump();
+    await tester.tap(find.text('End set'));
+    await tester.pump();
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(capturedSession, isNotNull);
+    expect(capturedSession!.setReps, [12, 12]);
+    expect(capturedSession!.totalReps, 24);
+    // All sets hit the top (12): plan bumps to 13.
+    expect(capturedPlan!.currentReps, 13);
+    // Pushed the route: back on the 'open' screen.
+    expect(find.text('open'), findsOneWidget);
+  });
+}

@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models/day_log.dart';
+import '../models/workout_session.dart';
 import '../services/log_store.dart';
+import '../services/progression.dart';
+import '../services/proximity_rep_counter.dart';
+import 'counter_screen.dart';
 
 /// The single screen of the app: today's counter, quick-add buttons, the
 /// editable daily goal, and the last 7 days.
@@ -18,6 +22,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late DayLog _log;
   late int _goal;
+  late ProgressivePlan _plan;
   late final TextEditingController _goalController;
 
   DateTime get _todayKey => DayLog.dateKey(DateTime.now());
@@ -27,6 +32,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _log = widget.store.load();
     _goal = widget.store.loadGoal();
+    _plan = widget.store.loadPlan();
     _goalController = TextEditingController(text: '$_goal');
   }
 
@@ -39,6 +45,31 @@ class _HomePageState extends State<HomePage> {
   void _addPushUps(int delta) {
     setState(() => _log.add(_todayKey, delta));
     widget.store.addPushUps(_todayKey, delta);
+  }
+
+  Future<void> _startWorkout() async {
+    final counter = ProximityRepCounter();
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => CounterScreen(
+          counter: counter,
+          initialPlan: _plan,
+          onSessionComplete: (session, newPlan) {
+            _applySession(session, newPlan);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _applySession(WorkoutSession session, ProgressivePlan newPlan) {
+    final count = session.totalReps;
+    if (count > 0) {
+      setState(() => _log.add(_todayKey, count));
+      widget.store.addPushUps(_todayKey, count);
+    }
+    setState(() => _plan = newPlan);
+    widget.store.setPlan(newPlan);
   }
 
   Future<void> _resetToday() async {
@@ -124,6 +155,18 @@ class _HomePageState extends State<HomePage> {
                 style: theme.textTheme.displayLarge,
               ),
               const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _startWorkout,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  icon: const Icon(Icons.sensors),
+                  label: const Text('Start workout'),
+                ),
+              ),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
@@ -178,6 +221,13 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ],
+              const SizedBox(height: 8),
+              Text(
+                'Progression: ${_plan.currentReps} reps x ${_plan.sets} sets '
+                '(${_plan.minReps}-${_plan.maxReps})',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
               const SizedBox(height: 16),
               Text('Last 7 days', style: theme.textTheme.titleSmall),
               const SizedBox(height: 4),

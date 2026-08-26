@@ -260,15 +260,17 @@ class _CounterScreenState extends State<CounterScreen>
     final progress =
         targetReps > 0 ? (_total / targetReps).clamp(0.0, 1.0) : 0.0;
 
-    return AnimatedBuilder(
-      animation: _pulseAnimation,
-      builder: (context, child) {
-        return Transform.scale(
-          scale: _running ? _pulseAnimation.value : 1.0,
-          child: child,
-        );
-      },
-      child: SizedBox(
+    return GestureDetector(
+      onTap: _onRep,
+      child: AnimatedBuilder(
+        animation: _pulseAnimation,
+        builder: (context, child) {
+          return Transform.scale(
+            scale: _running ? _pulseAnimation.value : 1.0,
+            child: child,
+          );
+        },
+        child: SizedBox(
         width: 220,
         height: 220,
         child: Stack(
@@ -328,7 +330,8 @@ class _CounterScreenState extends State<CounterScreen>
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildSetInfo(ThemeData theme) {

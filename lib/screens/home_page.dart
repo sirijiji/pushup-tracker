@@ -8,6 +8,7 @@ import '../services/progression.dart';
 import '../services/proximity_rep_counter.dart';
 import '../theme/app_theme.dart';
 import 'counter_screen.dart';
+import 'progress_chart.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.store});
@@ -178,7 +179,7 @@ class _HomePageState extends State<HomePage>
                     const SizedBox(height: 20),
                     _buildGoalCard(theme, todayCount, goalReached, progress),
                     const SizedBox(height: 20),
-                    _buildProgressionCard(theme),
+                    _buildViewProgressButton(theme),
                     const SizedBox(height: 24),
                     Text(
                       'Last 7 days',
@@ -451,58 +452,67 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  Widget _buildProgressionCard(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.surfaceLight),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.trending_up,
-              color: AppColors.warning,
-              size: 20,
-            ),
+  Widget _buildViewProgressButton(ThemeData theme) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ProgressChart(log: _log, goal: _goal),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Progression', style: theme.textTheme.titleSmall),
-                const SizedBox(height: 2),
-                Text(
-                  '${_plan.currentReps} reps x ${_plan.sets} sets',
-                  style: theme.textTheme.titleLarge,
-                ),
-              ],
-            ),
+        );
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.warning.withValues(alpha: 0.15),
+              AppColors.primary.withValues(alpha: 0.15),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '${_plan.minReps}-${_plan.maxReps}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppColors.warning.withValues(alpha: 0.3),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.warning.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.bar_chart_rounded,
+                color: AppColors.warning,
+                size: 22,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('View Progress', style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Check your push-up history and stats',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: AppColors.warning,
+              size: 16,
+            ),
+          ],
+        ),
       ),
     );
   }

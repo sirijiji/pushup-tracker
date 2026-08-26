@@ -3,12 +3,19 @@ import 'package:intl/intl.dart';
 
 import '../models/day_log.dart';
 import '../models/workout_session.dart';
+import '../services/achievements.dart';
 import '../services/log_store.dart';
 import '../services/progression.dart';
 import '../services/proximity_rep_counter.dart';
 import '../theme/app_theme.dart';
+import 'achievements_screen.dart';
+import 'body_weight_screen.dart';
+import 'calendar_heat_map.dart';
 import 'counter_screen.dart';
 import 'progress_chart.dart';
+import 'settings_screen.dart';
+import 'workout_presets_screen.dart';
+import '../models/body_weight.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.store});
@@ -180,6 +187,8 @@ class _HomePageState extends State<HomePage>
                     _buildGoalCard(theme, todayCount, goalReached, progress),
                     const SizedBox(height: 20),
                     _buildViewProgressButton(theme),
+                    const SizedBox(height: 16),
+                    _buildQuickAccessGrid(theme),
                     const SizedBox(height: 24),
                     Text(
                       'Last 7 days',
@@ -517,6 +526,77 @@ class _HomePageState extends State<HomePage>
     );
   }
 
+  Widget _buildQuickAccessGrid(ThemeData theme) {
+    final items = [
+      _GridItem(Icons.calendar_month, 'Calendar', AppColors.primary, () {
+        Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => CalendarHeatMap(log: _log, goal: _goal),
+        ));
+      }),
+      _GridItem(Icons.emoji_events, 'Achievements', AppColors.warning, () {
+        Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => AchievementsScreen(stats: Stats(_log)),
+        ));
+      }),
+      _GridItem(Icons.monitor_weight, 'Body Weight', AppColors.accent, () {
+        Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => BodyWeightScreen(
+            bodyWeightStore: BodyWeightStore(widget.store.prefs),
+            dayLog: _log,
+          ),
+        ));
+      }),
+      _GridItem(Icons.fitness_center, 'Presets', AppColors.primaryLight, () {
+        Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => WorkoutPresetsScreen(store: widget.store),
+        ));
+      }),
+      _GridItem(Icons.settings, 'Settings', AppColors.textSecondary, () {
+        Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => SettingsScreen(store: widget.store),
+        ));
+      }),
+    ];
+
+    return GridView.count(
+      crossAxisCount: 5,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      children: items.map((item) => _buildGridItem(theme, item)).toList(),
+    );
+  }
+
+  Widget _buildGridItem(ThemeData theme, _GridItem item) {
+    return GestureDetector(
+      onTap: item.onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: item.color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: item.color.withValues(alpha: 0.2)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(item.icon, color: item.color, size: 22),
+            const SizedBox(height: 4),
+            Text(
+              item.label,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: item.color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildHistoryList(ThemeData theme) {
     final todayKey = _todayKey;
     final days = List.generate(
@@ -730,4 +810,12 @@ class _OutlineCardButton extends StatelessWidget {
       ),
     );
   }
+}
+
+class _GridItem {
+  const _GridItem(this.icon, this.label, this.color, this.onTap);
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
 }

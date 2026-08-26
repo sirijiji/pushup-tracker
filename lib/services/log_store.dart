@@ -15,10 +15,15 @@ class LogStore {
   static const planMinKey = 'plan_min';
   static const planMaxKey = 'plan_max';
   static const planCurrentKey = 'plan_current';
+  static const activePresetKey = 'active_preset';
+  static const reminderEnabledKey = 'reminder_enabled';
+  static const reminderHourKey = 'reminder_hour';
+  static const reminderMinuteKey = 'reminder_minute';
 
   final SharedPreferences _prefs;
 
-  /// Loads the persisted log, defaulting to an empty log when absent or corrupt.
+  SharedPreferences get prefs => _prefs;
+
   DayLog load() {
     final raw = _prefs.getString(dailyLogKey);
     if (raw == null) return DayLog();
@@ -29,29 +34,24 @@ class LogStore {
     }
   }
 
-  /// Loads the persisted goal, defaulting to [defaultGoal] when absent.
   int loadGoal() => _prefs.getInt(goalKey) ?? defaultGoal;
 
-  /// Adds [delta] push-ups to [day] and persists the log.
   Future<void> addPushUps(DateTime day, int delta) async {
     final log = load();
     log.add(day, delta);
     await _prefs.setString(dailyLogKey, log.encode());
   }
 
-  /// Clears [day]'s count and persists the log.
   Future<void> resetDay(DateTime day) async {
     final log = load();
     log.reset(day);
     await _prefs.setString(dailyLogKey, log.encode());
   }
 
-  /// Persists the daily goal.
   Future<void> setGoal(int goal) async {
     await _prefs.setInt(goalKey, goal);
   }
 
-  /// Loads the progressive plan, defaulting to 3 sets x 8-12 with a target of 8.
   ProgressivePlan loadPlan() {
     final p = ProgressivePlan(
       sets: _prefs.getInt(planSetsKey) ?? 3,
@@ -67,11 +67,32 @@ class LogStore {
     );
   }
 
-  /// Persists the progressive plan (the updated working target).
   Future<void> setPlan(ProgressivePlan plan) async {
     await _prefs.setInt(planSetsKey, plan.sets);
     await _prefs.setInt(planMinKey, plan.minReps);
     await _prefs.setInt(planMaxKey, plan.maxReps);
     await _prefs.setInt(planCurrentKey, plan.currentReps);
+  }
+
+  String? loadActivePreset() => _prefs.getString(activePresetKey);
+
+  Future<void> setActivePreset(String? name) async {
+    if (name == null) {
+      await _prefs.remove(activePresetKey);
+    } else {
+      await _prefs.setString(activePresetKey, name);
+    }
+  }
+
+  bool isReminderEnabled() => _prefs.getBool(reminderEnabledKey) ?? false;
+
+  int get reminderHour => _prefs.getInt(reminderHourKey) ?? 18;
+
+  int get reminderMinute => _prefs.getInt(reminderMinuteKey) ?? 0;
+
+  Future<void> setReminder({required bool enabled, int hour = 18, int minute = 0}) async {
+    await _prefs.setBool(reminderEnabledKey, enabled);
+    await _prefs.setInt(reminderHourKey, hour);
+    await _prefs.setInt(reminderMinuteKey, minute);
   }
 }

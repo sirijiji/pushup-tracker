@@ -17,8 +17,8 @@ void main() {
     await tester.pumpWidget(PushUpTrackerApp(store: LogStore(prefs)));
 
     expect(counterText(tester), '0');
-    expect(find.text('0 / 50'), findsOneWidget);
-    expect(find.text('+1 push-up'), findsOneWidget);
+    expect(find.text('0 / 50'), findsNWidgets(2));
+    expect(find.text('+1'), findsOneWidget);
     expect(find.text('+10'), findsOneWidget);
   });
 
@@ -29,14 +29,14 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(PushUpTrackerApp(store: LogStore(prefs)));
 
-    await tester.tap(find.text('+1 push-up'));
+    await tester.tap(find.text('+1'));
     await tester.pump();
     expect(counterText(tester), '1');
-    expect(find.text('1 / 50'), findsOneWidget);
+    expect(find.text('1 / 50'), findsNWidgets(2));
 
     await tester.tap(find.text('+10'));
     await tester.pump();
     expect(counterText(tester), '11');
-    expect(find.text('11 / 50'), findsOneWidget);
+    expect(find.text('11 / 50'), findsNWidgets(2));
   });
 }

@@ -46,7 +46,7 @@ void main() {
     counter.emitRep();
     await tester.pump();
     expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '3');
-    expect(find.textContaining('set: 3'), findsOneWidget);
+    expect(find.text('3 reps'), findsOneWidget);
   });
 
   testWidgets('undo decrements the total and set counter', (tester) async {
@@ -93,12 +93,12 @@ void main() {
     counter.emitRep();
     counter.emitRep();
     await tester.pump();
-    expect(find.textContaining('set: 4'), findsOneWidget);
+    expect(find.text('4 reps'), findsOneWidget);
 
     await tester.tap(find.text('End set'));
     await tester.pump();
-    expect(find.textContaining('set: 0'), findsOneWidget);
-    expect(find.widgetWithText(Chip, '1: 4'), findsOneWidget);
+    expect(find.text('0 reps'), findsOneWidget);
+    expect(find.text('Set 1: 4'), findsOneWidget);
   });
 
   testWidgets('Done calls onSessionComplete with the session and pops', (
@@ -138,7 +138,7 @@ void main() {
       ),
     );
     await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     // Two sets: 12 + 12, then End set twice and Done.
     for (var i = 0; i < 12; i++) {
@@ -155,7 +155,7 @@ void main() {
     await tester.pump();
 
     await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(capturedSession, isNotNull);
     expect(capturedSession!.setReps, [12, 12]);

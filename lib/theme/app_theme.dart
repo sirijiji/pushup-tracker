@@ -1,19 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   static const Color primary = Color(0xFF6C63FF);
   static const Color primaryLight = Color(0xFF9D97FF);
+  static const Color primaryDark = Color(0xFF5A52E8);
   static const Color accent = Color(0xFF00D9A6);
+  static const Color accentLight = Color(0xFF5CFFD9);
+  static const Color accentDark = Color(0xFF00B48A);
   static const Color surface = Color(0xFF1E1E2E);
   static const Color surfaceLight = Color(0xFF2A2A3E);
-  static const Color background = Color(0xFF141422);
+  static const Color surfaceLighter = Color(0xFF363650);
+  static const Color background = Color(0xFF0F0F1A);
+  static const Color backgroundStart = Color(0xFF141422);
+  static const Color backgroundEnd = Color(0xFF0F0F1A);
   static const Color card = Color(0xFF1E1E2E);
-  static const Color textPrimary = Color(0xFFF5F5FF);
-  static const Color textSecondary = Color(0xFF9494B8);
+  static const Color textPrimary = Color(0xFFF8F8FF);
+  static const Color textSecondary = Color(0xFF9B9BC7);
+  static const Color textMuted = Color(0xFF6B6B8E);
   static const Color error = Color(0xFFFF6B6B);
   static const Color success = Color(0xFF00D9A6);
   static const Color warning = Color(0xFFFFBE0B);
+  static const Color info = Color(0xFF00B4D8);
 
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [Color(0xFF6C63FF), Color(0xFF9D6BFF)],
@@ -28,7 +37,7 @@ class AppColors {
   );
 
   static const LinearGradient surfaceGradient = LinearGradient(
-    colors: [Color(0xFF1E1E2E), Color(0xFF2A2A3E)],
+    colors: [Color(0xFF2A2A3E), Color(0xFF1E1E2E)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -38,6 +47,50 @@ class AppColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+
+  static const LinearGradient backgroundGradient = LinearGradient(
+    colors: [backgroundStart, backgroundEnd],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
+  static const LinearGradient darkGradient = LinearGradient(
+    colors: [Color(0xFF1E1E2E), Color(0xFF141422)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
+  static const BoxShadow cardShadow = BoxShadow(
+    color: Color(0x0D000000),
+    blurRadius: 20,
+    offset: Offset(0, 4),
+  );
+
+  static const BoxShadow glowShadow = BoxShadow(
+    color: Color(0x336C63FF),
+    blurRadius: 24,
+    spreadRadius: 4,
+  );
+
+  static const BoxShadow accentGlow = BoxShadow(
+    color: Color(0x3300D9A6),
+    blurRadius: 20,
+    spreadRadius: 2,
+  );
+}
+
+class AppSpacing {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 20;
+  static const double xxl = 24;
+  static const double xxxl = 32;
+  static const double radiusSm = 12;
+  static const double radiusMd = 16;
+  static const double radiusLg = 20;
+  static const double radiusXl = 24;
 }
 
 class AppTheme {
@@ -51,6 +104,8 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
+      splashColor: AppColors.primary.withValues(alpha: 0.1),
+      highlightColor: AppColors.primary.withValues(alpha: 0.05),
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primary,
         secondary: AppColors.accent,
@@ -62,45 +117,88 @@ class AppTheme {
       ),
       textTheme: textTheme.copyWith(
         displayLarge: textTheme.displayLarge?.copyWith(
-          fontSize: 72,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -2,
+          fontSize: 80,
+          fontWeight: FontWeight.w900,
+          letterSpacing: -3,
+          height: 1.0,
         ),
         displayMedium: textTheme.displayMedium?.copyWith(
-          fontSize: 48,
+          fontSize: 56,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -2,
+          height: 1.1,
+        ),
+        displaySmall: textTheme.displaySmall?.copyWith(
+          fontSize: 40,
           fontWeight: FontWeight.w700,
           letterSpacing: -1,
+          height: 1.1,
+        ),
+        headlineLarge: textTheme.headlineLarge?.copyWith(
+          fontSize: 32,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.8,
+          height: 1.2,
         ),
         headlineMedium: textTheme.headlineMedium?.copyWith(
-          fontSize: 24,
+          fontSize: 26,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.6,
+          height: 1.2,
+        ),
+        headlineSmall: textTheme.headlineSmall?.copyWith(
+          fontSize: 22,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.5,
+          letterSpacing: -0.4,
+          height: 1.3,
         ),
         titleLarge: textTheme.titleLarge?.copyWith(
           fontSize: 20,
           fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
+          height: 1.3,
         ),
         titleMedium: textTheme.titleMedium?.copyWith(
           fontSize: 16,
           fontWeight: FontWeight.w500,
           color: AppColors.textSecondary,
+          height: 1.4,
         ),
         titleSmall: textTheme.titleSmall?.copyWith(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
           color: AppColors.textSecondary,
-          letterSpacing: 0.5,
+          letterSpacing: 1,
+          height: 1.4,
         ),
         bodyLarge: textTheme.bodyLarge?.copyWith(
           fontSize: 16,
           color: AppColors.textPrimary,
+          fontWeight: FontWeight.w400,
+          height: 1.5,
         ),
         bodyMedium: textTheme.bodyMedium?.copyWith(
           fontSize: 14,
           color: AppColors.textSecondary,
+          fontWeight: FontWeight.w400,
+          height: 1.5,
         ),
         bodySmall: textTheme.bodySmall?.copyWith(
           fontSize: 12,
+          color: AppColors.textMuted,
+          fontWeight: FontWeight.w400,
+          height: 1.5,
+        ),
+        labelLarge: textTheme.labelLarge?.copyWith(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.3,
+          color: AppColors.textPrimary,
+        ),
+        labelMedium: textTheme.labelMedium?.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.3,
           color: AppColors.textSecondary,
         ),
       ),
@@ -108,18 +206,20 @@ class AppTheme {
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         titleTextStyle: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
           letterSpacing: -0.3,
         ),
+        iconTheme: IconThemeData(color: AppColors.textPrimary),
       ),
       cardTheme: CardThemeData(
         color: AppColors.card,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -129,7 +229,7 @@ class AppTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
           textStyle: const TextStyle(
             fontSize: 16,
@@ -140,10 +240,10 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
-          side: const BorderSide(color: AppColors.surfaceLight, width: 1.5),
+          side: const BorderSide(color: AppColors.surfaceLighter, width: 1.5),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
           textStyle: const TextStyle(
             fontSize: 16,
@@ -163,24 +263,25 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surfaceLight,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
+        hintStyle: const TextStyle(color: AppColors.textMuted),
         labelStyle: const TextStyle(color: AppColors.textSecondary),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       ),
@@ -193,7 +294,7 @@ class AppTheme {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         ),
       ),
       listTileTheme: const ListTileThemeData(
@@ -208,6 +309,57 @@ class AppTheme {
         color: AppColors.surfaceLight,
         thickness: 1,
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.radiusXl),
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.surfaceLight,
+        contentTextStyle: const TextStyle(
+          color: AppColors.textPrimary,
+          fontWeight: FontWeight.w500,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+}
+
+class AppDecorations {
+  static BoxDecoration card({Color? color, Color? borderColor}) {
+    return BoxDecoration(
+      color: color ?? AppColors.card,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      border: Border.all(
+        color: borderColor ?? AppColors.surfaceLight,
+        width: 1,
+      ),
+    );
+  }
+
+  static BoxDecoration glass({Color? color, Color? borderColor}) {
+    return BoxDecoration(
+      color: (color ?? AppColors.card).withValues(alpha: 0.85),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      border: Border.all(
+        color: borderColor ?? AppColors.textPrimary.withValues(alpha: 0.08),
+        width: 1,
+      ),
+      boxShadow: const [AppColors.cardShadow],
+    );
+  }
+
+  static BoxDecoration iconPill({required Color color}) {
+    return BoxDecoration(
+      color: color.withValues(alpha: 0.15),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
     );
   }
 }

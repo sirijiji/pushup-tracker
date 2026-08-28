@@ -17,7 +17,7 @@ void main() {
     await tester.pumpWidget(PushUpTrackerApp(store: LogStore(prefs)));
 
     expect(counterText(tester), '0');
-    expect(find.text('0 / 50'), findsNWidgets(2));
+    expect(find.text('of 50 push-ups'), findsOneWidget);
     expect(find.text('+1'), findsOneWidget);
     expect(find.text('+10'), findsOneWidget);
   });
@@ -25,6 +25,13 @@ void main() {
   testWidgets('tapping +1 and +10 updates the counter immediately', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(PushUpTrackerApp(store: LogStore(prefs)));
@@ -32,11 +39,11 @@ void main() {
     await tester.tap(find.text('+1'));
     await tester.pump();
     expect(counterText(tester), '1');
-    expect(find.text('1 / 50'), findsNWidgets(2));
+    expect(find.text('of 50 push-ups'), findsOneWidget);
 
     await tester.tap(find.text('+10'));
     await tester.pump();
     expect(counterText(tester), '11');
-    expect(find.text('11 / 50'), findsNWidgets(2));
+    expect(find.text('of 50 push-ups'), findsOneWidget);
   });
 }

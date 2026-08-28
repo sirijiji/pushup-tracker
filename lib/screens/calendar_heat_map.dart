@@ -16,41 +16,45 @@ class CalendarHeatMap extends StatelessWidget {
     final startDate = now.subtract(const Duration(days: 364));
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text('Activity', style: theme.textTheme.titleLarge),
-                ],
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(context, theme),
+              const SizedBox(height: 16),
+              _buildLegend(theme),
+              const SizedBox(height: 16),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _buildHeatMap(theme, startDate, now),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            _buildLegend(theme),
-            const SizedBox(height: 16),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: _buildHeatMap(theme, startDate, now),
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      child: Row(
+        children: [
+          Container(
+            decoration: AppDecorations.glass(),
+            child: IconButton(
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text('Activity', style: theme.textTheme.titleLarge),
+        ],
       ),
     );
   }
@@ -61,7 +65,7 @@ class CalendarHeatMap extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Less', style: theme.textTheme.bodySmall),
+          Text('Less', style: theme.textTheme.bodyMedium),
           Row(
             children: [
               _legendBox(AppColors.surfaceLight),
@@ -75,7 +79,7 @@ class CalendarHeatMap extends StatelessWidget {
               _legendBox(AppColors.primary),
             ],
           ),
-          Text('More', style: theme.textTheme.bodySmall),
+          Text('More', style: theme.textTheme.bodyMedium),
         ],
       ),
     );
@@ -107,66 +111,67 @@ class CalendarHeatMap extends StatelessWidget {
       current = current.add(const Duration(days: 7));
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Month labels
-        _buildMonthLabels(theme, weeks),
-        const SizedBox(height: 4),
-        // Day labels
-        Row(
-          children: [
-            const SizedBox(width: 32),
-            ...List.generate(7, (i) {
-              final labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-              return Expanded(
-                child: Center(
-                  child: Text(
-                    labels[i],
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: AppDecorations.glass(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildMonthLabels(theme, weeks),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              const SizedBox(width: 32),
+              ...List.generate(7, (i) {
+                final labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+                return Expanded(
+                  child: Center(
+                    child: Text(
+                      labels[i],
+                      style: theme.textTheme.labelMedium,
+                    ),
                   ),
-                ),
-              );
-            }),
-          ],
-        ),
-        const SizedBox(height: 4),
-        // Heat map grid
-        ...List.generate(weeks.length, (weekIndex) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: Row(
-              children: [
-                const SizedBox(width: 32),
-                ...List.generate(7, (dayIndex) {
-                  final day = weeks[weekIndex][dayIndex];
-                  final count = log.countFor(day);
-                  final isFuture = day.isAfter(endDate);
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.all(1),
-                      child: Tooltip(
-                        message: isFuture
-                            ? ''
-                            : '${_formatDate(day)}: $count push-ups',
-                        child: Container(
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: isFuture
-                                ? Colors.transparent
-                                : _heatColor(count),
-                            borderRadius: BorderRadius.circular(3),
+                );
+              }),
+            ],
+          ),
+          const SizedBox(height: 4),
+          ...List.generate(weeks.length, (weekIndex) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Row(
+                children: [
+                  const SizedBox(width: 32),
+                  ...List.generate(7, (dayIndex) {
+                    final day = weeks[weekIndex][dayIndex];
+                    final count = log.countFor(day);
+                    final isFuture = day.isAfter(endDate);
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(1),
+                        child: Tooltip(
+                          message: isFuture
+                              ? ''
+                              : '${_formatDate(day)}: $count push-ups',
+                          child: Container(
+                            height: 14,
+                            decoration: BoxDecoration(
+                              color: isFuture
+                                  ? Colors.transparent
+                                  : _heatColor(count),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                }),
-              ],
-            ),
-          );
-        }),
-      ],
+                    );
+                  }),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
     );
   }
 
@@ -189,7 +194,7 @@ class CalendarHeatMap extends StatelessWidget {
             child: label != null
                 ? Text(
                     label,
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                    style: theme.textTheme.labelMedium,
                   )
                 : const SizedBox.shrink(),
           );

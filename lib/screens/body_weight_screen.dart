@@ -61,41 +61,45 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
     final estimatedVolume = widget.bodyWeightStore.getRepWeight(todayCount);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text('Body Weight', style: theme.textTheme.titleLarge),
-                ],
+      body: Container(
+        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(theme),
+              const SizedBox(height: 16),
+              _buildSummaryCards(theme, latestWeight, todayCount, estimatedVolume),
+              const SizedBox(height: 20),
+              _buildLogInput(theme),
+              const SizedBox(height: 20),
+              Expanded(
+                child: _bodyWeight.entries.isNotEmpty
+                    ? _buildChart(theme)
+                    : _buildEmptyState(theme),
               ),
-            ),
-            const SizedBox(height: 16),
-            _buildSummaryCards(theme, latestWeight, todayCount, estimatedVolume),
-            const SizedBox(height: 20),
-            _buildLogInput(theme),
-            const SizedBox(height: 20),
-            Expanded(
-              child: _bodyWeight.entries.isNotEmpty
-                  ? _buildChart(theme)
-                  : _buildEmptyState(theme),
-            ),
-          ],
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      child: Row(
+        children: [
+          Container(
+            decoration: AppDecorations.glass(),
+            child: IconButton(
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text('Body Weight', style: theme.textTheme.titleLarge),
+        ],
       ),
     );
   }
@@ -120,16 +124,19 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(14),
+        decoration: AppDecorations.glass(
+          borderColor: color.withValues(alpha: 0.15),
         ),
         child: Column(
           children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(height: 4),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: AppDecorations.iconPill(color: color),
+              child: Icon(icon, color: color, size: 18),
+            ),
+            const SizedBox(height: 8),
             Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: color)),
-            Text(label, style: theme.textTheme.bodySmall?.copyWith(fontSize: 10)),
+            Text(label, style: theme.textTheme.labelMedium),
           ],
         ),
       ),
@@ -148,7 +155,7 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
               style: const TextStyle(color: AppColors.textPrimary),
               decoration: InputDecoration(
                 hintText: 'Enter weight (kg)',
-                hintStyle: TextStyle(color: AppColors.textSecondary.withValues(alpha: 0.5)),
+                hintStyle: TextStyle(color: AppColors.textMuted.withValues(alpha: 0.5)),
                 prefixIcon: const Icon(Icons.monitor_weight, color: AppColors.textSecondary),
               ),
               onSubmitted: (_) => _logWeight(),
@@ -158,11 +165,19 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
           Container(
             decoration: BoxDecoration(
               color: AppColors.primary,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              boxShadow: const [AppColors.glowShadow],
             ),
-            child: IconButton(
-              onPressed: _logWeight,
-              icon: const Icon(Icons.check, color: Colors.white),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: _logWeight,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                child: const Padding(
+                  padding: EdgeInsets.all(14),
+                  child: Icon(Icons.check, color: Colors.white, size: 24),
+                ),
+              ),
             ),
           ),
         ],
@@ -175,14 +190,18 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.monitor_weight_outlined, size: 64, color: AppColors.surfaceLight),
-          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: AppDecorations.glass(),
+            child: Icon(Icons.monitor_weight_outlined, size: 56, color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 16),
           Text('No weight data yet', style: theme.textTheme.titleMedium),
           const SizedBox(height: 4),
           Text(
             'Log your weight to track volume\nand relative strength',
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall,
+            style: theme.textTheme.bodyMedium,
           ),
         ],
       ),
@@ -202,70 +221,71 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: Text('Weight Trend', style: theme.textTheme.titleSmall?.copyWith(letterSpacing: 1.2)),
-          ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: LineChart(
-              LineChartData(
-                minY: (minY - range * 0.1).ceilToDouble(),
-                maxY: (maxY + range * 0.1).ceilToDouble(),
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (value) => FlLine(
-                    color: AppColors.surfaceLight.withValues(alpha: 0.5),
-                    strokeWidth: 1,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: AppDecorations.glass(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Weight Trend', style: theme.textTheme.titleSmall),
+            const SizedBox(height: 12),
+            Expanded(
+              child: LineChart(
+                LineChartData(
+                  minY: (minY - range * 0.1).ceilToDouble(),
+                  maxY: (maxY + range * 0.1).ceilToDouble(),
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (value) => FlLine(
+                      color: AppColors.surfaceLight.withValues(alpha: 0.5),
+                      strokeWidth: 1,
+                    ),
                   ),
-                ),
-                titlesData: FlTitlesData(
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 40,
-                      getTitlesWidget: (value, meta) => Text(
-                        value.toStringAsFixed(0),
-                        style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                  titlesData: FlTitlesData(
+                    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 40,
+                        getTitlesWidget: (value, meta) => Text(
+                          value.toStringAsFixed(0),
+                          style: theme.textTheme.bodySmall?.copyWith(fontSize: 10),
+                        ),
                       ),
                     ),
+                    bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                   ),
-                  bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                ),
-                borderData: FlBorderData(show: false),
-                lineBarsData: [
-                  LineChartBarData(
-                    spots: spots,
-                    isCurved: true,
-                    color: AppColors.primary,
-                    barWidth: 3,
-                    isStrokeCapRound: true,
-                    dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, percent, bar, index) =>
-                          FlDotCirclePainter(
-                        radius: 4,
-                        color: AppColors.primary,
-                        strokeWidth: 2,
-                        strokeColor: AppColors.background,
+                  borderData: FlBorderData(show: false),
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: spots,
+                      isCurved: true,
+                      color: AppColors.primary,
+                      barWidth: 3,
+                      isStrokeCapRound: true,
+                      dotData: FlDotData(
+                        show: true,
+                        getDotPainter: (spot, percent, bar, index) =>
+                            FlDotCirclePainter(
+                          radius: 4,
+                          color: AppColors.primary,
+                          strokeWidth: 2,
+                          strokeColor: AppColors.background,
+                        ),
+                      ),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        color: AppColors.primary.withValues(alpha: 0.1),
                       ),
                     ),
-                    belowBarData: BarAreaData(
-                      show: true,
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

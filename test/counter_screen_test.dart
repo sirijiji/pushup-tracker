@@ -20,7 +20,7 @@ void main() {
     await tester.pump();
     expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '0');
     expect(find.textContaining('Target: 8 reps x 3 sets'), findsOneWidget);
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('Finish workout'), findsOneWidget);
   });
 
   testWidgets('emitted reps increment the live total and set counter', (
@@ -68,7 +68,7 @@ void main() {
     await tester.pump();
     expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '3');
 
-    await tester.tap(find.text('-1'));
+    await tester.tap(find.text('Undo'));
     await tester.pump();
     expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '2');
   });
@@ -97,8 +97,9 @@ void main() {
 
     await tester.tap(find.text('End set'));
     await tester.pump();
-    expect(find.text('0 reps'), findsOneWidget);
-    expect(find.text('Set 1: 4'), findsOneWidget);
+    expect(find.text('Rest time'), findsOneWidget);
+    expect(find.text('Set 1'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '4');
   });
 
   testWidgets('Done calls onSessionComplete with the session and pops', (
@@ -154,7 +155,7 @@ void main() {
     await tester.tap(find.text('End set'));
     await tester.pump();
 
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Finish workout'));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(capturedSession, isNotNull);

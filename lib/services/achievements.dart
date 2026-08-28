@@ -127,7 +127,7 @@ class Stats {
         title: 'First Rep',
         description: 'Complete your first push-up',
         icon: Icons.bolt,
-        color: const Color(0xFFFFBE0B),
+        color: AppColors.warning,
         unlocked: total >= 1,
       ),
       Achievement(
@@ -151,7 +151,7 @@ class Stats {
         title: 'Century',
         description: 'Complete 100 push-ups in a day',
         icon: Icons.emoji_events,
-        color: const Color(0xFFFF6B6B),
+        color: AppColors.error,
         unlocked: best >= 100,
       ),
       Achievement(
@@ -159,7 +159,7 @@ class Stats {
         title: 'Consistent',
         description: '3-day streak',
         icon: Icons.local_fire_department,
-        color: const Color(0xFFFFBE0B),
+        color: AppColors.warning,
         unlocked: streak >= 3 || longestStreak >= 3,
       ),
       Achievement(
@@ -167,7 +167,7 @@ class Stats {
         title: 'Week Warrior',
         description: '7-day streak',
         icon: Icons.whatshot,
-        color: const Color(0xFFFF6B6B),
+        color: AppColors.error,
         unlocked: streak >= 7 || longestStreak >= 7,
       ),
       Achievement(
@@ -199,7 +199,7 @@ class Stats {
         title: 'Push-up Legend',
         description: '10,000 total push-ups',
         icon: Icons.workspace_premium,
-        color: const Color(0xFFFFBE0B),
+        color: AppColors.warning,
         unlocked: total >= 10000,
       ),
       Achievement(
@@ -215,7 +215,7 @@ class Stats {
         title: 'Devoted',
         description: 'Work out 100 different days',
         icon: Icons.verified,
-        color: const Color(0xFFFF6B6B),
+        color: AppColors.error,
         unlocked: days >= 100,
       ),
     ];

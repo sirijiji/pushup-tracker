@@ -30,7 +30,7 @@ class WorkoutPreset {
       name: '500 Challenge',
       description: 'Hit 500 push-ups as fast as you can throughout the day.',
       icon: Icons.local_fire_department,
-      color: Color(0xFFFF6B6B),
+      color: AppColors.error,
       plan: ProgressivePlan(sets: 10, minReps: 10, maxReps: 50, currentReps: 10),
     ),
     WorkoutPreset(
@@ -44,7 +44,7 @@ class WorkoutPreset {
       name: 'Endurance',
       description: 'High reps, low rest. 5 sets of 20.',
       icon: Icons.timer,
-      color: Color(0xFFFFBE0B),
+      color: AppColors.warning,
       plan: ProgressivePlan(sets: 5, minReps: 20, maxReps: 25, currentReps: 20),
     ),
     WorkoutPreset(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/progression.dart';
+import '../theme/app_theme.dart';
 
 class WorkoutPreset {
   const WorkoutPreset({
@@ -22,7 +23,7 @@ class WorkoutPreset {
       name: 'Greyskull',
       description: 'Classic 3x8-12 double progression. When all sets hit 12, bump the target.',
       icon: Icons.fitness_center,
-      color: Color(0xFF6C63FF),
+      color: AppColors.primary,
       plan: ProgressivePlan(sets: 3, minReps: 8, maxReps: 12, currentReps: 8),
     ),
     WorkoutPreset(
@@ -36,7 +37,7 @@ class WorkoutPreset {
       name: 'Pyramid',
       description: 'Start at 1, go up to 10, back down. 55 total reps.',
       icon: Icons.change_history,
-      color: Color(0xFF00D9A6),
+      color: AppColors.accent,
       plan: ProgressivePlan(sets: 10, minReps: 1, maxReps: 10, currentReps: 1),
     ),
     WorkoutPreset(
@@ -50,14 +51,14 @@ class WorkoutPreset {
       name: 'Strength',
       description: 'Heavy focus: 5 sets of 5 with long rest.',
       icon: Icons.sports_martial_arts,
-      color: Color(0xFF9D6BFF),
+      color: AppColors.primaryLight,
       plan: ProgressivePlan(sets: 5, minReps: 5, maxReps: 8, currentReps: 5),
     ),
     WorkoutPreset(
       name: 'Volume',
       description: 'Max volume day: 4 sets to near failure.',
       icon: Icons.view_timeline,
-      color: Color(0xFF00B4D8),
+      color: AppColors.info,
       plan: ProgressivePlan(sets: 4, minReps: 15, maxReps: 20, currentReps: 15),
     ),
   ];

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/day_log.dart';
+import '../theme/app_theme.dart';
 
 class Achievement {
   const Achievement({
@@ -134,7 +135,7 @@ class Stats {
         title: 'Getting Started',
         description: 'Complete 10 push-ups in a day',
         icon: Icons.trending_up,
-        color: const Color(0xFF6C63FF),
+        color: AppColors.primary,
         unlocked: best >= 10,
       ),
       Achievement(
@@ -142,7 +143,7 @@ class Stats {
         title: 'Half Century',
         description: 'Complete 50 push-ups in a day',
         icon: Icons.star,
-        color: const Color(0xFF00D9A6),
+        color: AppColors.accent,
         unlocked: best >= 50,
       ),
       Achievement(
@@ -174,7 +175,7 @@ class Stats {
         title: 'Monthly Master',
         description: '30-day streak',
         icon: Icons.diamond,
-        color: const Color(0xFF9D6BFF),
+        color: AppColors.primaryLight,
         unlocked: streak >= 30 || longestStreak >= 30,
       ),
       Achievement(
@@ -182,7 +183,7 @@ class Stats {
         title: 'Thousand Club',
         description: '1,000 total push-ups',
         icon: Icons.military_tech,
-        color: const Color(0xFF6C63FF),
+        color: AppColors.primary,
         unlocked: total >= 1000,
       ),
       Achievement(
@@ -190,7 +191,7 @@ class Stats {
         title: 'Iron Will',
         description: '5,000 total push-ups',
         icon: Icons.shield,
-        color: const Color(0xFF00B4D8),
+        color: AppColors.info,
         unlocked: total >= 5000,
       ),
       Achievement(
@@ -206,7 +207,7 @@ class Stats {
         title: 'Dedicated',
         description: 'Work out 30 different days',
         icon: Icons.calendar_month,
-        color: const Color(0xFF00D9A6),
+        color: AppColors.accent,
         unlocked: days >= 30,
       ),
       Achievement(

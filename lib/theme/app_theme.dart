@@ -3,47 +3,48 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  static const Color primary = Color(0xFF6C63FF);
-  static const Color primaryLight = Color(0xFF9D97FF);
-  static const Color primaryDark = Color(0xFF5A52E8);
-  static const Color accent = Color(0xFF00D9A6);
-  static const Color accentLight = Color(0xFF5CFFD9);
-  static const Color accentDark = Color(0xFF00B48A);
-  static const Color surface = Color(0xFF1E1E2E);
-  static const Color surfaceLight = Color(0xFF2A2A3E);
-  static const Color surfaceLighter = Color(0xFF363650);
-  static const Color background = Color(0xFF0F0F1A);
-  static const Color backgroundStart = Color(0xFF141422);
-  static const Color backgroundEnd = Color(0xFF0F0F1A);
-  static const Color card = Color(0xFF1E1E2E);
+  // Fitness-oriented palette: high-energy orange/red + electric lime green
+  static const Color primary = Color(0xFFFF5722);
+  static const Color primaryLight = Color(0xFFFF8A65);
+  static const Color primaryDark = Color(0xFFE64A19);
+  static const Color accent = Color(0xFF76FF03);
+  static const Color accentLight = Color(0xFFB2FF59);
+  static const Color accentDark = Color(0xFF64DD17);
+  static const Color surface = Color(0xFF1A1A21);
+  static const Color surfaceLight = Color(0xFF25252D);
+  static const Color surfaceLighter = Color(0xFF33333D);
+  static const Color background = Color(0xFF0A0A0F);
+  static const Color backgroundStart = Color(0xFF111118);
+  static const Color backgroundEnd = Color(0xFF0A0A0F);
+  static const Color card = Color(0xFF1A1A21);
   static const Color textPrimary = Color(0xFFF8F8FF);
-  static const Color textSecondary = Color(0xFF9B9BC7);
-  static const Color textMuted = Color(0xFF6B6B8E);
-  static const Color error = Color(0xFFFF6B6B);
-  static const Color success = Color(0xFF00D9A6);
-  static const Color warning = Color(0xFFFFBE0B);
-  static const Color info = Color(0xFF00B4D8);
+  static const Color textSecondary = Color(0xFFB0B0C3);
+  static const Color textMuted = Color(0xFF6E6E80);
+  static const Color error = Color(0xFFFF5252);
+  static const Color success = Color(0xFF00E676);
+  static const Color warning = Color(0xFFFFAB00);
+  static const Color info = Color(0xFF00B0FF);
 
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFF6C63FF), Color(0xFF9D6BFF)],
+    colors: [Color(0xFFFF5722), Color(0xFFFF7043)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient accentGradient = LinearGradient(
-    colors: [Color(0xFF00D9A6), Color(0xFF00B4D8)],
+    colors: [Color(0xFF76FF03), Color(0xFF00E676)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient surfaceGradient = LinearGradient(
-    colors: [Color(0xFF2A2A3E), Color(0xFF1E1E2E)],
+    colors: [Color(0xFF25252D), Color(0xFF1A1A21)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient heroGradient = LinearGradient(
-    colors: [Color(0xFF6C63FF), Color(0xFF9D6BFF), Color(0xFF00D9A6)],
+    colors: [Color(0xFFFF5722), Color(0xFFFF7043), Color(0xFF76FF03)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -55,25 +56,25 @@ class AppColors {
   );
 
   static const LinearGradient darkGradient = LinearGradient(
-    colors: [Color(0xFF1E1E2E), Color(0xFF141422)],
+    colors: [Color(0xFF1A1A21), Color(0xFF111118)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
   static const BoxShadow cardShadow = BoxShadow(
-    color: Color(0x0D000000),
+    color: Color(0x14000000),
     blurRadius: 20,
     offset: Offset(0, 4),
   );
 
   static const BoxShadow glowShadow = BoxShadow(
-    color: Color(0x336C63FF),
+    color: Color(0x40FF5722),
     blurRadius: 24,
     spreadRadius: 4,
   );
 
   static const BoxShadow accentGlow = BoxShadow(
-    color: Color(0x3300D9A6),
+    color: Color(0x4076FF03),
     blurRadius: 20,
     spreadRadius: 2,
   );

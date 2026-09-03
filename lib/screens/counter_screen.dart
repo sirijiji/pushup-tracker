@@ -51,16 +51,16 @@ class _CounterScreenState extends State<CounterScreen>
     super.initState();
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
-    _pulseAnimation = Tween<double>(begin: 0.98, end: 1.02).animate(
+    _pulseAnimation = Tween<double>(begin: 0.97, end: 1.03).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
     _repAnimController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 150),
+      duration: const Duration(milliseconds: 180),
     );
-    _repScaleAnimation = Tween<double>(begin: 1.0, end: 1.08).animate(
+    _repScaleAnimation = Tween<double>(begin: 1.0, end: 1.06).animate(
       CurvedAnimation(parent: _repAnimController, curve: Curves.easeOut),
     );
     _start();
@@ -176,18 +176,18 @@ class _CounterScreenState extends State<CounterScreen>
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _buildCircleCounter(theme, targetReps),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 32),
                       if (_isResting)
                         _buildRestTimer(theme)
                       else
                         _buildSetInfo(theme),
                       if (_setHistory.isNotEmpty) ...[
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 32),
                         _buildSetHistory(theme),
                       ],
                     ],
@@ -207,43 +207,49 @@ class _CounterScreenState extends State<CounterScreen>
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
       child: Row(
         children: [
-          Container(
-            decoration: AppDecorations.glass(),
-            child: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-              color: AppColors.textPrimary,
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Text('Workout', style: theme.textTheme.titleLarge),
           const Spacer(),
           if (_sensorReady)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: AppColors.success.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.success.withValues(alpha: 0.25),
-                ),
+                color: AppColors.success.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 8,
-                    height: 8,
+                    width: 6,
+                    height: 6,
                     decoration: const BoxDecoration(
                       color: AppColors.success,
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Text(
                     'Live',
-                    style: theme.textTheme.labelLarge?.copyWith(
+                    style: TextStyle(
                       color: AppColors.success,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -261,29 +267,20 @@ class _CounterScreenState extends State<CounterScreen>
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.warning.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.warning.withValues(alpha: 0.25),
-          ),
+          color: AppColors.warning.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: AppDecorations.iconPill(color: AppColors.warning),
-              child: const Icon(
-                Icons.info_outline,
-                color: AppColors.warning,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 12),
+            Icon(Icons.info_outline, color: AppColors.warning, size: 18),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'Sensor unavailable. Tap the center counter or use +1 to log reps.',
-                style: theme.textTheme.bodyMedium?.copyWith(
+                'Tap the center or use +1 to log reps',
+                style: TextStyle(
                   color: AppColors.warning,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -316,16 +313,16 @@ class _CounterScreenState extends State<CounterScreen>
         child: GestureDetector(
           onTap: _addRep,
           child: Container(
-            width: 260,
-            height: 260,
+            width: 280,
+            height: 280,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: AppColors.surfaceGradient,
-              boxShadow: const [
+              color: AppColors.surface,
+              boxShadow: [
                 BoxShadow(
-                  color: Color(0x336C63FF),
-                  blurRadius: 40,
-                  spreadRadius: 8,
+                  color: AppColors.accent.withValues(alpha: 0.1),
+                  blurRadius: 60,
+                  spreadRadius: 10,
                 ),
               ],
             ),
@@ -333,33 +330,26 @@ class _CounterScreenState extends State<CounterScreen>
               alignment: Alignment.center,
               children: [
                 SizedBox(
-                  width: 240,
-                  height: 240,
+                  width: 260,
+                  height: 260,
                   child: CircularProgressIndicator(
                     value: progress,
-                    strokeWidth: 12,
+                    strokeWidth: 8,
                     backgroundColor: AppColors.surfaceLight,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       _total >= targetReps && targetReps > 0
                           ? AppColors.success
-                          : AppColors.primary,
+                          : AppColors.accent,
                     ),
                     strokeCap: StrokeCap.round,
                   ),
                 ),
                 Container(
-                  width: 200,
-                  height: 200,
+                  width: 220,
+                  height: 220,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.surface,
-                        AppColors.surfaceLight,
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: AppColors.surface,
                   ),
                 ),
                 Column(
@@ -378,29 +368,34 @@ class _CounterScreenState extends State<CounterScreen>
                     const SizedBox(height: 4),
                     Text(
                       'reps',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: 2,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    if (!_sensorReady)
+                    if (!_sensorReady) ...[
+                      const SizedBox(height: 12),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(20),
+                          color: AppColors.accent.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
                         ),
                         child: Text(
                           'Tap to add',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: AppColors.primary,
+                          style: TextStyle(
+                            color: AppColors.accent,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
+                    ],
                   ],
                 ),
               ],
@@ -416,29 +411,24 @@ class _CounterScreenState extends State<CounterScreen>
     final seconds = (_restSeconds % 60).toString().padLeft(2, '0');
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
       decoration: BoxDecoration(
-        color: AppColors.accent.withValues(alpha: 0.1),
+        color: AppColors.accent.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.accent.withValues(alpha: 0.25),
+          color: AppColors.accent.withValues(alpha: 0.15),
         ),
       ),
       child: Column(
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.timer, color: AppColors.accent, size: 20),
-              const SizedBox(width: 10),
-              Text(
-                'Rest time',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: AppColors.accent,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+          Text(
+            'Rest time',
+            style: TextStyle(
+              color: AppColors.accent,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
@@ -448,19 +438,21 @@ class _CounterScreenState extends State<CounterScreen>
               fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           GestureDetector(
             onTap: _skipRest,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               decoration: BoxDecoration(
-                color: AppColors.accent.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.accent.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
               ),
               child: Text(
                 'Skip rest',
-                style: theme.textTheme.labelLarge?.copyWith(
+                style: TextStyle(
                   color: AppColors.accent,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -472,26 +464,33 @@ class _CounterScreenState extends State<CounterScreen>
 
   Widget _buildSetInfo(ThemeData theme) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
       decoration: AppDecorations.glass(),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: AppDecorations.iconPill(color: AppColors.primary),
+            decoration: AppDecorations.iconPill(color: AppColors.accent),
             child: const Icon(
               Icons.repeat,
-              color: AppColors.primary,
-              size: 18,
+              color: AppColors.accent,
+              size: 16,
             ),
           ),
           const SizedBox(width: 12),
-          Text('Current set: ', style: theme.textTheme.bodyMedium),
+          Text(
+            'Current set: ',
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 14,
+            ),
+          ),
           Text(
             '$_setReps reps',
-            style: theme.textTheme.titleLarge?.copyWith(
-              color: AppColors.primary,
+            style: TextStyle(
+              color: AppColors.accent,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -505,10 +504,15 @@ class _CounterScreenState extends State<CounterScreen>
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
-          'Completed sets',
-          style: theme.textTheme.titleSmall,
+          'COMPLETED SETS',
+          style: TextStyle(
+            color: AppColors.textMuted,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.5,
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         Wrap(
           spacing: 10,
           runSpacing: 10,
@@ -516,36 +520,32 @@ class _CounterScreenState extends State<CounterScreen>
           children: [
             for (var i = 0; i < _setHistory.length; i++)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
+                  color: AppColors.cardElevated,
                   borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.25),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  border: Border.all(
+                    color: AppColors.accent.withValues(alpha: 0.15),
+                  ),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'Set ${i + 1}',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       '${_setHistory[i]}',
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.accent,
                         fontWeight: FontWeight.w800,
-                        fontSize: 18,
+                        fontSize: 20,
                       ),
                     ),
                   ],
@@ -568,8 +568,8 @@ class _CounterScreenState extends State<CounterScreen>
                 child: _buildControlButton(
                   onPressed: _isResting || _setReps > 0 ? _endSet : null,
                   label: 'End set',
-                  icon: Icons.pause_circle_filled,
-                  isPrimary: true,
+                  icon: Icons.pause_circle,
+                  isActive: true,
                 ),
               ),
               const SizedBox(width: 12),
@@ -578,7 +578,7 @@ class _CounterScreenState extends State<CounterScreen>
                   onPressed: _total > 0 ? _undoLast : null,
                   label: 'Undo',
                   icon: Icons.undo,
-                  isPrimary: false,
+                  isActive: false,
                 ),
               ),
               const SizedBox(width: 12),
@@ -586,19 +586,51 @@ class _CounterScreenState extends State<CounterScreen>
                 child: _buildControlButton(
                   onPressed: _sensorReady ? null : _addRep,
                   label: '+1',
-                  icon: Icons.plus_one,
-                  isPrimary: false,
+                  icon: Icons.add,
+                  isActive: false,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          _buildDoneButton(theme),
-          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: AppColors.accentGradient,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                boxShadow: [AppColors.accentGlow],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: _finish,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Center(
+                      child: Text(
+                        'Finish workout',
+                        style: TextStyle(
+                          color: AppColors.background,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
           Text(
             'Target: ${_plan.currentReps} reps x ${_plan.sets} sets '
             '(${_plan.minReps}-${_plan.maxReps})',
-            style: theme.textTheme.bodyMedium,
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 12,
+            ),
           ),
         ],
       ),
@@ -609,18 +641,18 @@ class _CounterScreenState extends State<CounterScreen>
     required VoidCallback? onPressed,
     required String label,
     required IconData icon,
-    required bool isPrimary,
+    required bool isActive,
   }) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: isPrimary
-            ? AppColors.primary.withValues(alpha: 0.12)
+        color: isActive
+            ? AppColors.accent.withValues(alpha: 0.08)
             : AppColors.card,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         border: Border.all(
-          color: isPrimary
-              ? AppColors.primary.withValues(alpha: 0.3)
-              : AppColors.surfaceLighter,
+          color: isActive
+              ? AppColors.accent.withValues(alpha: 0.2)
+              : AppColors.surfaceLight,
         ),
       ),
       child: Material(
@@ -634,58 +666,19 @@ class _CounterScreenState extends State<CounterScreen>
               children: [
                 Icon(
                   icon,
-                  size: 22,
-                  color: isPrimary ? AppColors.primary : AppColors.textSecondary,
+                  size: 20,
+                  color: isActive ? AppColors.accent : AppColors.textMuted,
                 ),
                 const SizedBox(height: 6),
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: isPrimary
-                        ? AppColors.primary
-                        : AppColors.textSecondary,
+                    color: isActive ? AppColors.accent : AppColors.textMuted,
                   ),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDoneButton(ThemeData theme) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: AppColors.accentGradient,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        boxShadow: const [AppColors.accentGlow],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: _finish,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.check_circle, color: Colors.white, size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'Finish workout',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),

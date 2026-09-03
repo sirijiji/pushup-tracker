@@ -22,16 +22,15 @@ class CalendarHeatMap extends StatelessWidget {
           child: Column(
             children: [
               _buildHeader(context, theme),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               _buildLegend(theme),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: _buildHeatMap(theme, startDate, now),
                 ),
               ),
-              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -44,15 +43,22 @@ class CalendarHeatMap extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
       child: Row(
         children: [
-          Container(
-            decoration: AppDecorations.glass(),
-            child: IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-              color: AppColors.textPrimary,
+          GestureDetector(
+            onTap: () => Navigator.of(context).pop(),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Text('Activity', style: theme.textTheme.titleLarge),
         ],
       ),
@@ -61,25 +67,39 @@ class CalendarHeatMap extends StatelessWidget {
 
   Widget _buildLegend(ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('Less', style: theme.textTheme.bodyMedium),
+          Text(
+            'Less',
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
           Row(
             children: [
               _legendBox(AppColors.surfaceLight),
-              const SizedBox(width: 4),
-              _legendBox(AppColors.primary.withValues(alpha: 0.2)),
-              const SizedBox(width: 4),
-              _legendBox(AppColors.primary.withValues(alpha: 0.4)),
-              const SizedBox(width: 4),
-              _legendBox(AppColors.primary.withValues(alpha: 0.7)),
-              const SizedBox(width: 4),
-              _legendBox(AppColors.primary),
+              const SizedBox(width: 3),
+              _legendBox(AppColors.accent.withValues(alpha: 0.15)),
+              const SizedBox(width: 3),
+              _legendBox(AppColors.accent.withValues(alpha: 0.35)),
+              const SizedBox(width: 3),
+              _legendBox(AppColors.accent.withValues(alpha: 0.6)),
+              const SizedBox(width: 3),
+              _legendBox(AppColors.accent),
             ],
           ),
-          Text('More', style: theme.textTheme.bodyMedium),
+          Text(
+            'More',
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );
@@ -87,8 +107,8 @@ class CalendarHeatMap extends StatelessWidget {
 
   Widget _legendBox(Color color) {
     return Container(
-      width: 14,
-      height: 14,
+      width: 12,
+      height: 12,
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(3),
@@ -99,7 +119,6 @@ class CalendarHeatMap extends StatelessWidget {
   Widget _buildHeatMap(ThemeData theme, DateTime startDate, DateTime endDate) {
     final weeks = <List<DateTime>>[];
     var current = startDate;
-    // Align to start of week (Monday)
     current = current.subtract(Duration(days: current.weekday - 1));
 
     while (current.isBefore(endDate.add(const Duration(days: 1)))) {
@@ -118,30 +137,34 @@ class CalendarHeatMap extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildMonthLabels(theme, weeks),
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Row(
             children: [
-              const SizedBox(width: 32),
+              const SizedBox(width: 28),
               ...List.generate(7, (i) {
                 final labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
                 return Expanded(
                   child: Center(
                     child: Text(
                       labels[i],
-                      style: theme.textTheme.labelMedium,
+                      style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 );
               }),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           ...List.generate(weeks.length, (weekIndex) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 2),
               child: Row(
                 children: [
-                  const SizedBox(width: 32),
+                  const SizedBox(width: 28),
                   ...List.generate(7, (dayIndex) {
                     final day = weeks[weekIndex][dayIndex];
                     final count = log.countFor(day);
@@ -154,12 +177,12 @@ class CalendarHeatMap extends StatelessWidget {
                               ? ''
                               : '${_formatDate(day)}: $count push-ups',
                           child: Container(
-                            height: 14,
+                            height: 12,
                             decoration: BoxDecoration(
                               color: isFuture
                                   ? Colors.transparent
                                   : _heatColor(count),
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: BorderRadius.circular(2),
                             ),
                           ),
                         ),
@@ -186,7 +209,7 @@ class CalendarHeatMap extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 20,
+      height: 18,
       child: Row(
         children: List.generate(weeks.length, (i) {
           final label = monthPositions[i];
@@ -194,7 +217,11 @@ class CalendarHeatMap extends StatelessWidget {
             child: label != null
                 ? Text(
                     label,
-                    style: theme.textTheme.labelMedium,
+                    style: TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
                   )
                 : const SizedBox.shrink(),
           );
@@ -205,10 +232,10 @@ class CalendarHeatMap extends StatelessWidget {
 
   Color _heatColor(int count) {
     if (count == 0) return AppColors.surfaceLight;
-    if (count < 10) return AppColors.primary.withValues(alpha: 0.2);
-    if (count < 25) return AppColors.primary.withValues(alpha: 0.4);
-    if (count < 50) return AppColors.primary.withValues(alpha: 0.7);
-    return AppColors.primary;
+    if (count < 10) return AppColors.accent.withValues(alpha: 0.15);
+    if (count < 25) return AppColors.accent.withValues(alpha: 0.35);
+    if (count < 50) return AppColors.accent.withValues(alpha: 0.6);
+    return AppColors.accent;
   }
 
   String _formatDate(DateTime date) {

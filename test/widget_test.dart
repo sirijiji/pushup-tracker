@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -45,5 +46,47 @@ void main() {
     await tester.pump();
     expect(counterText(tester), '11');
     expect(find.text('of 50 push-ups'), findsOneWidget);
+  });
+
+  testWidgets('home shortcuts expose tap actions to screen readers', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(PushUpTrackerApp(store: LogStore(prefs)));
+
+    final data = tester.semantics
+        .find(find.bySemanticsLabel('Presets'))
+        .getSemanticsData();
+    expect(data.hasAction(SemanticsAction.tap), isTrue);
+    expect(data.flagsCollection.isButton, isTrue);
+    handle.dispose();
+  });
+
+  testWidgets('a preset chosen now drives the next workout', (tester) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(PushUpTrackerApp(store: LogStore(prefs)));
+
+    await tester.tap(find.text('Presets'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Endurance'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Start workout'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.textContaining('Target: 20 reps x 5 sets'), findsOneWidget);
   });
 }

@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/achievements.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 
 class AchievementsScreen extends StatelessWidget {
   const AchievementsScreen({super.key, required this.stats});
@@ -18,67 +19,49 @@ class AchievementsScreen extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
         child: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(context, theme, unlocked, achievements.length),
-              const SizedBox(height: 16),
-              _buildStatsRow(theme),
-              const SizedBox(height: 24),
-              Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                  itemCount: achievements.length,
-                  itemBuilder: (context, index) {
-                    return _buildAchievementTile(theme, achievements[index]);
-                  },
+          child: ContentWidth(
+            maxWidth: 720,
+            child: Column(
+              children: [
+                AppScreenHeader(
+                  title: 'Achievements',
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.accent.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusFull,
+                      ),
+                    ),
+                    child: Text(
+                      '$unlocked / ${achievements.length}',
+                      style: TextStyle(
+                        color: AppColors.accent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                _buildStatsRow(theme),
+                const SizedBox(height: 24),
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                    itemCount: achievements.length,
+                    itemBuilder: (context, index) {
+                      return _buildAchievementTile(theme, achievements[index]);
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, ThemeData theme, int unlocked, int total) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.of(context).pop(),
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new,
-                size: 18,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Text('Achievements', style: theme.textTheme.titleLarge),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-            ),
-            child: Text(
-              '$unlocked / $total',
-              style: TextStyle(
-                color: AppColors.accent,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -86,50 +69,81 @@ class AchievementsScreen extends StatelessWidget {
   Widget _buildStatsRow(ThemeData theme) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Row(
+      child: ResponsiveColumns(
+        columns: 4,
         children: [
-          _statCard(theme, 'Total', '${stats.totalPushUps}', Icons.sports_gymnastics, AppColors.primary),
-          const SizedBox(width: 10),
-          _statCard(theme, 'Best Day', '${stats.bestDay}', Icons.emoji_events, AppColors.warning),
-          const SizedBox(width: 10),
-          _statCard(theme, 'Streak', '${stats.currentStreak}', Icons.local_fire_department, AppColors.accent),
-          const SizedBox(width: 10),
-          _statCard(theme, 'Days', '${stats.totalDaysActive}', Icons.calendar_today, AppColors.primaryLight),
+          _statCard(
+            theme,
+            'Total',
+            '${stats.totalPushUps}',
+            Icons.sports_gymnastics,
+            AppColors.primaryForeground,
+          ),
+          _statCard(
+            theme,
+            'Best Day',
+            '${stats.bestDay}',
+            Icons.emoji_events,
+            AppColors.warning,
+          ),
+          _statCard(
+            theme,
+            'Streak',
+            '${stats.currentStreak}',
+            Icons.local_fire_department,
+            AppColors.accent,
+          ),
+          _statCard(
+            theme,
+            'Days',
+            '${stats.totalDaysActive}',
+            Icons.calendar_today,
+            AppColors.info,
+          ),
         ],
       ),
     );
   }
 
   Widget _statCard(
-      ThemeData theme, String label, String value, IconData icon, Color color) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: AppDecorations.glass(
-          borderColor: color.withValues(alpha: 0.15),
-        ),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: AppDecorations.iconPill(color: color),
-              child: Icon(icon, color: color, size: 18),
-            ),
-            const SizedBox(height: 8),
-            Text(
+    ThemeData theme,
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+      decoration: AppDecorations.glass(
+        borderColor: color.withValues(alpha: 0.15),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: AppDecorations.iconPill(color: color),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
               value,
+              maxLines: 1,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: color,
               ),
             ),
-            Text(
-              label,
-              style: theme.textTheme.labelMedium,
-            ),
-          ],
-        ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium,
+          ),
+        ],
       ),
     );
   }
@@ -181,18 +195,18 @@ class AchievementsScreen extends StatelessWidget {
                 ],
               ),
             ),
-            if (unlocked)
-              Icon(
-                Icons.check_circle,
-                color: achievement.color,
-                size: 22,
-              )
-            else
-              Icon(
-                Icons.lock_outline,
-                color: AppColors.textMuted.withValues(alpha: 0.5),
-                size: 22,
+            Semantics(
+              label: unlocked ? 'Unlocked' : 'Locked',
+              child: ExcludeSemantics(
+                child: Icon(
+                  unlocked ? Icons.check_circle : Icons.lock_outline,
+                  color: unlocked
+                      ? achievement.color
+                      : AppColors.textMuted.withValues(alpha: 0.5),
+                  size: 22,
+                ),
               ),
+            ),
           ],
         ),
       ),

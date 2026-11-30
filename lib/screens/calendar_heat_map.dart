@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/day_log.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 
 class CalendarHeatMap extends StatelessWidget {
   const CalendarHeatMap({super.key, required this.log, required this.goal});
@@ -19,48 +20,24 @@ class CalendarHeatMap extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
         child: SafeArea(
-          child: Column(
-            children: [
-              _buildHeader(context, theme),
-              const SizedBox(height: 20),
-              _buildLegend(theme),
-              const SizedBox(height: 20),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: _buildHeatMap(theme, startDate, now),
+          child: ContentWidth(
+            maxWidth: 720,
+            child: Column(
+              children: [
+                const AppScreenHeader(title: 'Activity'),
+                const SizedBox(height: 20),
+                _buildLegend(theme),
+                const SizedBox(height: 20),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    child: _buildHeatMap(startDate, now),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.of(context).pop(),
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new,
-                size: 18,
-                color: AppColors.textSecondary,
-              ),
+              ],
             ),
           ),
-          const SizedBox(width: 14),
-          Text('Activity', style: theme.textTheme.titleLarge),
-        ],
+        ),
       ),
     );
   }
@@ -81,15 +58,15 @@ class CalendarHeatMap extends StatelessWidget {
           ),
           Row(
             children: [
-              _legendBox(AppColors.surfaceLight),
+              _legendBox(_heatColorForRatio(0)),
               const SizedBox(width: 3),
-              _legendBox(AppColors.accent.withValues(alpha: 0.15)),
+              _legendBox(_heatColorForRatio(0.25)),
               const SizedBox(width: 3),
-              _legendBox(AppColors.accent.withValues(alpha: 0.35)),
+              _legendBox(_heatColorForRatio(0.5)),
               const SizedBox(width: 3),
-              _legendBox(AppColors.accent.withValues(alpha: 0.6)),
+              _legendBox(_heatColorForRatio(0.75)),
               const SizedBox(width: 3),
-              _legendBox(AppColors.accent),
+              _legendBox(_heatColorForRatio(1)),
             ],
           ),
           Text(
@@ -116,7 +93,7 @@ class CalendarHeatMap extends StatelessWidget {
     );
   }
 
-  Widget _buildHeatMap(ThemeData theme, DateTime startDate, DateTime endDate) {
+  Widget _buildHeatMap(DateTime startDate, DateTime endDate) {
     final weeks = <List<DateTime>>[];
     var current = startDate;
     current = current.subtract(Duration(days: current.weekday - 1));
@@ -130,19 +107,20 @@ class CalendarHeatMap extends StatelessWidget {
       current = current.add(const Duration(days: 7));
     }
 
+    const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const gutter = 34.0;
+    int? lastMonth;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: AppDecorations.glass(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildMonthLabels(theme, weeks),
-          const SizedBox(height: 8),
           Row(
             children: [
-              const SizedBox(width: 28),
+              const SizedBox(width: gutter),
               ...List.generate(7, (i) {
-                final labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
                 return Expanded(
                   child: Center(
                     child: Text(
@@ -160,29 +138,63 @@ class CalendarHeatMap extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           ...List.generate(weeks.length, (weekIndex) {
+            final week = weeks[weekIndex];
+            final weekMonth = week.last.month;
+            final monthLabel = lastMonth == null || weekMonth != lastMonth
+                ? _monthName(weekMonth)
+                : null;
+            lastMonth = weekMonth;
+
             return Padding(
               padding: const EdgeInsets.only(bottom: 2),
               child: Row(
                 children: [
-                  const SizedBox(width: 28),
+                  SizedBox(
+                    width: gutter,
+                    child: monthLabel == null
+                        ? null
+                        : Text(
+                            monthLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.clip,
+                            style: TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 10,
+                              height: 1,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                  ),
                   ...List.generate(7, (dayIndex) {
-                    final day = weeks[weekIndex][dayIndex];
+                    final day = week[dayIndex];
                     final count = log.countFor(day);
                     final isFuture = day.isAfter(endDate);
+                    if (isFuture) {
+                      return const Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.all(1),
+                          child: SizedBox(height: 12),
+                        ),
+                      );
+                    }
+
+                    final reachedGoal = goal > 0 && count >= goal;
+                    final label =
+                        '${_formatDate(day)}: $count push-ups'
+                        '${reachedGoal ? ', goal reached' : ''}';
                     return Expanded(
                       child: Padding(
                         padding: const EdgeInsets.all(1),
-                        child: Tooltip(
-                          message: isFuture
-                              ? ''
-                              : '${_formatDate(day)}: $count push-ups',
-                          child: Container(
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: isFuture
-                                  ? Colors.transparent
-                                  : _heatColor(count),
-                              borderRadius: BorderRadius.circular(2),
+                        child: Semantics(
+                          label: label,
+                          child: Tooltip(
+                            message: label,
+                            child: Container(
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: _heatColor(count),
+                                borderRadius: BorderRadius.circular(2),
+                              ),
                             ),
                           ),
                         ),
@@ -198,58 +210,50 @@ class CalendarHeatMap extends StatelessWidget {
     );
   }
 
-  Widget _buildMonthLabels(ThemeData theme, List<List<DateTime>> weeks) {
-    final monthPositions = <int, String>{};
-    for (int i = 0; i < weeks.length; i++) {
-      final firstDay = weeks[i][0];
-      final monthName = _monthName(firstDay.month);
-      if (!monthPositions.containsValue(monthName)) {
-        monthPositions[i] = monthName;
-      }
-    }
-
-    return SizedBox(
-      height: 18,
-      child: Row(
-        children: List.generate(weeks.length, (i) {
-          final label = monthPositions[i];
-          return Expanded(
-            child: label != null
-                ? Text(
-                    label,
-                    style: TextStyle(
-                      color: AppColors.textMuted,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          );
-        }),
-      ),
-    );
+  Color _heatColor(int count) {
+    if (count <= 0) return AppColors.surfaceLight;
+    final target = goal > 0 ? goal : 50;
+    return _heatColorForRatio(count / target);
   }
 
-  Color _heatColor(int count) {
-    if (count == 0) return AppColors.surfaceLight;
-    if (count < 10) return AppColors.accent.withValues(alpha: 0.15);
-    if (count < 25) return AppColors.accent.withValues(alpha: 0.35);
-    if (count < 50) return AppColors.accent.withValues(alpha: 0.6);
-    return AppColors.accent;
+  Color _heatColorForRatio(double ratio) {
+    if (ratio <= 0) return AppColors.surfaceLight;
+    final t = 0.22 + 0.78 * ratio.clamp(0.0, 1.0);
+    return Color.lerp(AppColors.card, AppColors.accent, t)!;
   }
 
   String _formatDate(DateTime date) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${months[date.month - 1]} ${date.day}';
   }
 
   String _monthName(int month) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return months[month - 1];
   }

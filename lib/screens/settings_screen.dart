@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/log_store.dart';
 import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.store});
@@ -17,6 +18,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late bool _reminderEnabled;
   late int _reminderHour;
   late int _reminderMinute;
+  final _notifications = NotificationService();
+  late final bool _notificationsSupported = _notifications.supportsReminders;
+  bool _savingReminder = false;
 
   @override
   void initState() {
@@ -26,18 +30,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _reminderMinute = widget.store.reminderMinute;
   }
 
-  Future<void> _toggleReminder(bool value) async {
-    setState(() => _reminderEnabled = value);
-    if (value) {
-      await NotificationService().scheduleDailyReminder(_reminderHour, _reminderMinute);
+  Future<bool> _writeReminder({required bool enabled}) async {
+    if (enabled) {
+      final scheduled = await _notifications.scheduleDailyReminder(
+        _reminderHour,
+        _reminderMinute,
+      );
+      if (!scheduled) return false;
     } else {
-      await NotificationService().cancelReminder();
+      await _notifications.cancelReminder();
     }
     await widget.store.setReminder(
-      enabled: value,
+      enabled: enabled,
       hour: _reminderHour,
       minute: _reminderMinute,
     );
+    return true;
+  }
+
+  Future<void> _toggleReminder(bool value) async {
+    if (_savingReminder) return;
+    setState(() => _savingReminder = true);
+    final saved = await _writeReminder(enabled: value);
+    if (!mounted) return;
+    setState(() {
+      _savingReminder = false;
+      // If enabling failed, the switch reports the real state.
+      _reminderEnabled = value && saved;
+    });
+    if (value && !saved) {
+      _showMessage(
+        'Notifications are blocked. Allow them for Push-up Tracker in '
+        'system settings to get reminders.',
+      );
+    }
   }
 
   Future<void> _pickTime() async {
@@ -45,20 +71,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       initialTime: TimeOfDay(hour: _reminderHour, minute: _reminderMinute),
     );
-    if (picked != null) {
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      _reminderHour = picked.hour;
+      _reminderMinute = picked.minute;
+      _savingReminder = true;
+    });
+
+    var saved = true;
+    if (_reminderEnabled) {
+      saved = await _notifications.scheduleDailyReminder(
+        _reminderHour,
+        _reminderMinute,
+      );
+    }
+    if (!mounted) return;
+
+    if (!saved) {
       setState(() {
-        _reminderHour = picked.hour;
-        _reminderMinute = picked.minute;
+        _savingReminder = false;
+        _reminderEnabled = false;
       });
       await widget.store.setReminder(
-        enabled: _reminderEnabled,
+        enabled: false,
         hour: _reminderHour,
         minute: _reminderMinute,
       );
-      if (_reminderEnabled) {
-        await NotificationService().scheduleDailyReminder(_reminderHour, _reminderMinute);
-      }
+      if (!mounted) return;
+      _showMessage(
+        'Could not update the reminder. Allow notifications for '
+        'Push-up Tracker in system settings.',
+      );
+      return;
     }
+
+    setState(() => _savingReminder = false);
+    await widget.store.setReminder(
+      enabled: _reminderEnabled,
+      hour: _reminderHour,
+      minute: _reminderMinute,
+    );
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.info_outline, color: AppColors.warning, size: 18),
+            const SizedBox(width: 10),
+            Expanded(child: Text(message)),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -71,160 +138,213 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
         child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(theme),
-              const SizedBox(height: 32),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'NOTIFICATIONS',
-                      style: theme.textTheme.titleSmall,
+          child: ContentWidth(
+            maxWidth: 720,
+            child: Column(
+              children: [
+                const AppScreenHeader(title: 'Settings'),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'NOTIFICATIONS',
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 16),
+                        if (_notificationsSupported)
+                          _buildReminderCard(theme, timeStr)
+                        else
+                          _buildUnsupportedCard(theme),
+                        const SizedBox(height: 24),
+                        _buildPermissionNote(theme),
+                      ],
                     ),
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: AppDecorations.glass(),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: AppDecorations.iconPill(color: AppColors.accent),
-                                child: const Icon(
-                                  Icons.notifications_active,
-                                  color: AppColors.accent,
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Daily Reminder',
-                                      style: theme.textTheme.titleLarge?.copyWith(fontSize: 16),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Get reminded to do push-ups',
-                                      style: TextStyle(
-                                        color: AppColors.textMuted,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Switch(
-                                value: _reminderEnabled,
-                                onChanged: _toggleReminder,
-                                activeThumbColor: AppColors.accent,
-                              ),
-                            ],
-                          ),
-                          if (_reminderEnabled) ...[
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                              child: Divider(height: 1),
-                            ),
-                            GestureDetector(
-                              onTap: _pickTime,
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: AppDecorations.iconPill(color: AppColors.primary),
-                                    child: const Icon(Icons.access_time, color: AppColors.primary, size: 16),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(
-                                    'Reminder time',
-                                    style: TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  Text(
-                                    timeStr,
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.accent,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Icon(Icons.chevron_right, color: AppColors.textMuted, size: 20),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceLight.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.info_outline, color: AppColors.textMuted, size: 18),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'Reminders require notification permission. Enable in device settings.',
-                              style: TextStyle(
-                                color: AppColors.textMuted,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHeader(ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+  Widget _buildReminderCard(ThemeData theme, String timeStr) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: AppDecorations.glass(),
+      child: Column(
+        children: [
+          MergeSemantics(
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: AppDecorations.iconPill(color: AppColors.accent),
+                  child: const Icon(
+                    Icons.notifications_active,
+                    color: AppColors.accent,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Daily Reminder',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Get reminded to do push-ups',
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: _reminderEnabled,
+                  onChanged: _savingReminder ? null : _toggleReminder,
+                  activeThumbColor: AppColors.accent,
+                ),
+              ],
+            ),
+          ),
+          if (_reminderEnabled) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Divider(height: 1),
+            ),
+            Semantics(
+              button: true,
+              label: 'Reminder time, $timeStr. Tap to change',
+              onTap: _savingReminder ? null : _pickTime,
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: _savingReminder ? null : _pickTime,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: AppDecorations.iconPill(
+                          color: AppColors.primaryForeground,
+                        ),
+                        child: const Icon(
+                          Icons.access_time,
+                          color: AppColors.primaryForeground,
+                          size: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Reminder time',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        timeStr,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.accent,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.chevron_right,
+                        color: AppColors.textMuted,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUnsupportedCard(ThemeData theme) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: AppDecorations.glass(),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: () => Navigator.of(context).pop(),
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                Icons.arrow_back_ios_new,
-                size: 18,
-                color: AppColors.textSecondary,
-              ),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: AppDecorations.iconPill(color: AppColors.textMuted),
+            child: const Icon(
+              Icons.notifications_off_outlined,
+              color: AppColors.textMuted,
+              size: 20,
             ),
           ),
           const SizedBox(width: 14),
-          Text('Settings', style: theme.textTheme.titleLarge),
+          Expanded(
+            child: Text(
+              'Daily reminders are available on Android and iOS. '
+              'Push-ups are still tracked locally on this device.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPermissionNote(ThemeData theme) {
+    final message = _notificationsSupported
+        ? 'Reminders need notification permission. If no alert appears, '
+              'allow notifications for Push-up Tracker in system settings.'
+        : 'Your workout data never leaves this device.';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline, color: AppColors.textMuted, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                color: AppColors.textMuted,
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+          ),
         ],
       ),
     );

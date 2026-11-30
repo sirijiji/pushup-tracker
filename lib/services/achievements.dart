@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/day_log.dart';
 import '../theme/app_theme.dart';
@@ -65,56 +65,6 @@ class Stats {
 
   int get totalDaysActive => _log.entries.length;
 
-  int get thisWeekTotal {
-    final now = DateTime.now();
-    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
-    int total = 0;
-    for (int i = 0; i < 7; i++) {
-      total += _log.countFor(startOfWeek.add(Duration(days: i)));
-    }
-    return total;
-  }
-
-  int get thisMonthTotal {
-    final now = DateTime.now();
-    int total = 0;
-    for (int day = 1; day <= now.day; day++) {
-      total += _log.countFor(DateTime(now.year, now.month, day));
-    }
-    return total;
-  }
-
-  int get bestWeek {
-    if (_log.entries.isEmpty) return 0;
-    final now = DateTime.now();
-    int best = 0;
-    for (int w = 0; w < 52; w++) {
-      final start = now.subtract(Duration(days: now.weekday - 1 + w * 7));
-      int weekTotal = 0;
-      for (int d = 0; d < 7; d++) {
-        weekTotal += _log.countFor(start.add(Duration(days: d)));
-      }
-      if (weekTotal > best) best = weekTotal;
-    }
-    return best;
-  }
-
-  int get bestMonth {
-    if (_log.entries.isEmpty) return 0;
-    final now = DateTime.now();
-    int best = 0;
-    for (int m = 0; m < 12; m++) {
-      final month = DateTime(now.year, now.month - m, 1);
-      int monthTotal = 0;
-      final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
-      for (int d = 1; d <= daysInMonth; d++) {
-        monthTotal += _log.countFor(DateTime(month.year, month.month, d));
-      }
-      if (monthTotal > best) best = monthTotal;
-    }
-    return best;
-  }
-
   List<Achievement> get achievements {
     final streak = currentStreak;
     final total = totalPushUps;
@@ -135,7 +85,7 @@ class Stats {
         title: 'Getting Started',
         description: 'Complete 10 push-ups in a day',
         icon: Icons.trending_up,
-        color: AppColors.primary,
+        color: AppColors.primaryForeground,
         unlocked: best >= 10,
       ),
       Achievement(
@@ -175,7 +125,7 @@ class Stats {
         title: 'Monthly Master',
         description: '30-day streak',
         icon: Icons.diamond,
-        color: AppColors.primaryLight,
+        color: AppColors.accentLight,
         unlocked: streak >= 30 || longestStreak >= 30,
       ),
       Achievement(
@@ -183,7 +133,7 @@ class Stats {
         title: 'Thousand Club',
         description: '1,000 total push-ups',
         icon: Icons.military_tech,
-        color: AppColors.primary,
+        color: AppColors.primaryForeground,
         unlocked: total >= 1000,
       ),
       Achievement(

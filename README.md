@@ -1,185 +1,233 @@
-# 💪 PushUp Tracker
+# Push-Up Tracker
 
-A minimal, offline-first Flutter app that helps you **track and follow your push-ups** — log reps for today, set a daily goal, and keep an eye on your last 7 days of progress.
+An offline-first Flutter app for people who train push-ups at home. It logs reps for the day, runs guided workouts with a proximity-sensor rep counter, advances a progressive overload plan, and shows streaks, achievements, a year of activity, a 14-day chart, and body weight. No account, no backend, no ads. Every record stays in local `SharedPreferences`.
 
-Built with Flutter **3.50.1** (stable) and Material via **`material_ui`**. No accounts, no ads, no cloud — your data stays on your device.
+Built with Flutter 3.50.1 (Dart 3.14) and Material via `material_ui`.
 
----
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home dashboard with today's count, streak stats, workout shortcut, quick log, and daily goal" width="300">
+</p>
 
-## ✨ Features
+## Screenshots
 
-| Feature | Description |
+| Workout | Progress | Calendar |
+| --- | --- | --- |
+| <img src="docs/screenshots/workout.png" width="240" alt="Workout screen with rep circle, current set, End set, Undo, +1, Finish workout"> | <img src="docs/screenshots/progress.png" width="240" alt="14-day bar chart with total, average, best day, and streak"> | <img src="docs/screenshots/calendar.png" width="240" alt="Year-long activity heat map"> |
+| **Achievements** | **Body weight** | **Presets** |
+| <img src="docs/screenshots/achievements.png" width="240" alt="Achievement grid with 12 badges, 8 unlocked"> | <img src="docs/screenshots/weight.png" width="240" alt="Body weight trend line and latest weigh-in"> | <img src="docs/screenshots/presets.png" width="240" alt="Six workout presets with set and rep ranges"> |
+
+| Settings | Landscape workout |
 | --- | --- |
-| **Today counter** | Big, always-visible count of push-ups done today |
-| **Quick logging** | `+1` and `+10` buttons for fast entry while you work out |
-| **Reset with confirmation** | Accidentally logged a set twice? Reset today safely (confirm dialog) |
-| **Daily goal** | Default 50 push-ups/day, editable to your own target |
-| **Progress feedback** | `24 / 50` label + `LinearProgressIndicator`; celebrates with "Goal reached! 💪" |
-| **7-day history** | Compact list of the last 7 days (weekday + count), most recent first, today highlighted |
-| **Local persistence** | Everything saved via `SharedPreferences` — no backend, works offline |
+| <img src="docs/screenshots/settings.png" width="240" alt="Settings with daily reminder toggle and time"> | <img src="docs/screenshots/workout-landscape.png" width="480" alt="Workout counter in landscape orientation"> |
 
----
+## Features
 
-## 📱 Screens
+### Daily dashboard
 
-Single-screen app (`HomePage`) with three logical sections:
+- Today's total with progress toward the daily goal (default 50, editable).
+- Streak, this week, best day, and all-time totals.
+- Quick log `+1` and `+10`, plus reset today behind a confirmation dialog.
+
+### Guided workout with automatic rep counting
+
+Place the phone flat on the floor, screen up, under your chest. The proximity sensor detects each rep on the near-to-far edge, so the app counts while you push. The workout screen also supports:
+
+- Manual tap on the rep circle to add one rep (also exposed as a screen-reader button).
+- `Undo` to remove the last rep, `End set` to record the set and start a 60-second rest, `Skip rest` to move on.
+- `Finish workout` to save the session, add its reps to the day, and compute the next plan.
+
+The counter falls back to tap input when no proximity sensor is available.
+
+### Double progression
+
+The plan starts at 3 sets of 8 reps in an 8-12 range. After each finished session:
+
+- Every set reached the top of the range: the working target rises by 1.
+- Every set cleared the bottom of the range: the target stays.
+- Any set missed the bottom: the target drops by 1.
+
+Plan state persists between sessions, so the next workout picks up where the last one ended.
+
+### Workout presets
+
+| Preset | Sets x reps | Intent |
+| --- | --- | --- |
+| Greyskull | 3 x 8-12 | Classic double progression. Bump the target when all sets hit 12. |
+| 500 Challenge | 10 x 10-50 | Hit 500 push-ups as fast as you can throughout the day. |
+| Pyramid | 10 x 1-10 | Start at 1, climb to 10, come back down. 55 total reps. |
+| Endurance | 5 x 20-25 | High reps, low rest. 5 sets of 20. |
+| Strength | 5 x 5-8 | Heavy focus: 5 sets of 5 with long rest. |
+| Volume | 4 x 15-20 | Accumulate reps with moderate sets. |
+
+Selecting a preset in the Presets screen makes it active for the next workout. The workout screen reads the plan at start, so a preset chosen now is never replaced by stale state.
+
+### Achievements
+
+Twelve badges derived from the local log:
+
+| Badge | Requirement |
+| --- | --- |
+| First Rep | Complete your first push-up |
+| Getting Started | 10 push-ups in a day |
+| Half Century | 50 push-ups in a day |
+| Century | 100 push-ups in a day |
+| Consistent | 3-day streak |
+| Week Warrior | 7-day streak |
+| Monthly Master | 30-day streak |
+| Thousand Club | 1,000 total push-ups |
+| Iron Will | 5,000 total push-ups |
+| Push-up Legend | 10,000 total push-ups |
+| Dedicated | Work out on 30 different days |
+| Devoted | Work out on 100 different days |
+
+### Activity calendar
+
+A 364-day heat map of daily volume, grouped by weekday with month labels, so gaps and training blocks are visible at a glance.
+
+### 14-day progress
+
+A bar chart of the last 14 days with total, daily average, best day, and current streak. Today's bar is highlighted.
+
+### Body weight
+
+Log weight in kilograms and follow the trend on a line chart with the latest value and change over time. Corrupt or missing stored data falls back to an empty chart instead of crashing.
+
+### Daily reminder
+
+An optional local notification at a chosen time, scheduled with `flutter_local_notifications` and the device timezone. On platforms without notification support, the app shows an explanatory card and keeps tracking locally.
+
+### Local-first storage
+
+- Dates use the device-local day, never UTC, so a 23:30 rep belongs to today.
+- The data model is pure Dart and unit-tested.
+- `LogStore` takes an injected `SharedPreferences`, which keeps tests hermetic.
+
+## Project structure
 
 ```
-┌─────────────────────────────────────────┐
-│  PushUp Tracker                [reset]  │
-│                                         │
-│             ┌───────────┐               │
-│             │    24     │   ← today     │
-│             │ push-ups  │     counter   │
-│             └───────────┘               │
-│        [ +1 ]        [ +10 ]            │
-│                                         │
-│  Today's goal            [edit]         │
-│  ▓▓▓▓▓▓▓▓▓░░░░░░  24 / 50              │
-│  Goal reached! 💪                       │
-│                                         │
-│  Last 7 days                            │
-│  · Mon   24                             │
-│  · Sun   12                             │
-│  · Sat   30                             │
-│  ...                                    │
-└─────────────────────────────────────────┘
+lib/
+├── main.dart                     Entry point, app shell, notification init
+├── models/
+│   ├── day_log.dart              Date-keyed daily counts, JSON encode/decode
+│   ├── workout_session.dart      Set reps and session total
+│   ├── workout_presets.dart      Six built-in presets
+│   └── body_weight.dart          Date-keyed weigh-ins
+├── screens/
+│   ├── home_page.dart            Dashboard, quick log, goal, shortcuts
+│   ├── counter_screen.dart       Proximity workout, sets, rest, finish
+│   ├── progress_chart.dart       14-day bar chart
+│   ├── calendar_heat_map.dart    364-day heat map
+│   ├── achievements_screen.dart  Badge grid
+│   ├── body_weight_screen.dart   Weight input and trend
+│   ├── workout_presets_screen.dart  Preset picker
+│   └── settings_screen.dart      Daily reminder
+├── services/
+│   ├── log_store.dart            SharedPreferences persistence
+│   ├── progression.dart          Double progression rules
+│   ├── achievements.dart         Stats and badge evaluation
+│   ├── rep_counter.dart          Pure proximity edge-detection logic
+│   ├── proximity_rep_counter.dart  Sensor stream wrapper
+│   └── notification_service.dart Daily reminder scheduling
+├── theme/
+│   └── app_theme.dart            Palette, typography, component themes
+└── widgets/
+    └── app_widgets.dart          Shared header, icon button, press motion, responsive columns
+assets/fonts/                     Bundled Inter Regular, Medium, SemiBold
+test/                             Unit and widget tests
+docs/screenshots/                 Images used above
+DESIGN.md, PRODUCT.md             Design system and product context
 ```
 
----
+## Data model
 
-## 🚀 Getting Started
+All data lives in `SharedPreferences`. On Android the keys appear with the platform's `flutter.` prefix.
+
+| Key | Type | Contents |
+| --- | --- | --- |
+| `daily_log` | JSON string | Map of `yyyy-MM-dd` (local date) to rep count |
+| `goal` | int | Daily goal, default `50` |
+| `plan_sets` | int | Working sets in the current plan |
+| `plan_min` / `plan_max` | int | Rep range bounds |
+| `plan_current` | int | Current working reps per set |
+| `active_preset` | string | Selected preset id, if any |
+| `body_weight` | JSON string | Map of `yyyy-MM-dd` to kilograms |
+| `reminder_enabled` | bool | Daily reminder on or off |
+| `reminder_hour` / `reminder_minute` | int | Reminder time in 24-hour local time |
+
+## Design system
+
+The visual language is documented in [DESIGN.md](DESIGN.md) with tokens, component specs, and named do/don't rules; [PRODUCT.md](PRODUCT.md) records product context. The app uses a members'-club palette (deep navy, muted gold, restrained brick and sage accents), bundled Inter for first-frame consistency offline, a shared press-scale motion that respects the platform reduce-motion setting, and explicit semantics on custom controls so assistive technology can activate them.
+
+## Getting started
 
 ### Prerequisites
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) **3.50.1** or newer (Dart ^3.14.0)
-- A target platform toolchain: Android Studio / Xcode / Linux desktop deps
-- (Optional) A device or emulator
+- Flutter SDK 3.50.1 or newer (Dart ^3.14.0)
+- Android SDK for Android builds; Xcode for iOS, or Linux desktop dependencies for a desktop run
+- A connected device or emulator
 
 ### Run
 
 ```bash
-# Clone
 git clone https://github.com/sirijiji/pushup-tracker.git
 cd pushup-tracker
-
-# Get dependencies
 flutter pub get
-
-# Run on your platform
-flutter run                  # picks a connected device
-flutter run -d linux         # Linux desktop
-flutter run -d android       # Android device/emulator
+flutter run -d android
 ```
 
-### Test & analyze
+### Analyze and test
 
 ```bash
-flutter analyze              # static analysis (expect: No issues found)
-flutter test                 # 14 tests (unit + widget)
+flutter analyze   # expected: No issues found
+flutter test      # 40 tests
 ```
 
-### Build a release binary
+### Build
 
 ```bash
-flutter build apk --release            # Android
-flutter build linux --release          # Linux desktop
+flutter build apk --release
 ```
 
-> ⚠️ Building Android requires the Android SDK (not present on a bare Linux CI box).
+## Testing
 
----
+40 tests across seven files:
 
-## 🧱 Project Structure
+| File | Covers |
+| --- | --- |
+| `day_log_test.dart` | Local-date keys, JSON round-trip, add and reset |
+| `log_store_test.dart` | Defaults, corrupt JSON fallback, persistence across store instances |
+| `log_store_plan_test.dart` | Plan defaults, round-trip, and clamping of invalid stored values |
+| `progression_test.dart` | Bump, hold, drop rules and plan transitions |
+| `rep_count_logic_test.dart` | Near-to-far edge detection and debounce |
+| `counter_screen_test.dart` | Target line, sensor reps, undo, end set, semantics tap, landscape, session callback |
+| `widget_test.dart` | Dashboard rendering, quick log, shortcut semantics, preset freshness for the next workout |
 
-```
-lib/
-├── main.dart                 # Entry point + MaterialApp + theme (< 80 lines)
-├── models/
-│   └── day_log.dart          # Pure-Dart DayLog model: local-date keys, JSON encode/decode
-├── services/
-│   └── log_store.dart        # SharedPreferences-backed store (daily_log, goal)
-└── screens/
-    └── home_page.dart        # Single screen: counter, goal, 7-day history
-test/
-├── day_log_test.dart         # Model: date-key formatting (local, not UTC), round-trip, add/reset
-├── log_store_test.dart       # Store: defaults, corrupt-JSON fallback, persistence across instances
-└── widget_test.dart          # Widget: counter starts at 0, +1/+10 update UI immediately
-```
-
----
-
-## 🗄️ Data Model
-
-Everything is persisted locally with `SharedPreferences` — two keys:
-
-| Key | Type | Contents |
-| --- | --- | --- |
-| `daily_log` | `String` (JSON) | Map of `yyyy-MM-dd` (device-local date) → integer count, e.g. `{"2026-08-18": 24}` |
-| `goal` | `int` | Daily goal, default `50` |
-
-Design notes:
-
-- **Date keys use the device-local timezone** (never UTC) — a push-up at 23:30 belongs to *today*, not tomorrow.
-- The `DayLog` model is pure Dart (no Flutter imports), so it is trivially unit-testable and could be swapped to another backend (SQLite, file, API) without touching the UI.
-- `LogStore` takes an injected `SharedPreferences` instance, which makes tests fast and hermetic (`SharedPreferences.setMockInitialValues`).
-
----
-
-## 🧪 Testing
-
-14 tests across three files:
-
-- **`day_log_test.dart`** — key formatting uses local date; `encode`/`decode` round-trips; non-map JSON is rejected; `add` and `reset` mutate correctly.
-- **`log_store_test.dart`** — default empty log and default goal (50); corrupt JSON falls back to empty; `addPushUps`/`resetDay`/`setGoal` persist across store instances.
-- **`widget_test.dart`** — the app renders with counter `0` and goal `50 / 50` visible; tapping `+1` and `+10` updates the counter immediately.
-
----
-
-## 📦 Dependencies
+## Dependencies
 
 | Package | Version | Purpose |
 | --- | --- | --- |
-| `flutter` (SDK) | ^3.50.1 | Framework (Dart ^3.14.0) |
-| `material_ui` | ^1.11.1 | Material Design widgets (replaces the deprecated `package:flutter/material.dart`) |
+| `material_ui` | ^1.11.1 | Material widgets, shipped separately from the Flutter SDK |
 | `shared_preferences` | ^2.5.6 | Local key-value persistence |
-| `intl` | ^0.20.3 | Date formatting (`yyyy-MM-dd` keys) |
-| `google_fonts` | ^9.0.0 | Inter typeface |
-| `fl_chart` | ^1.3.2 | Bar chart on the progress screen |
-| `proximity_sensor` | ^2.0.0 | Nose-touch rep counter |
-| `flutter_local_notifications` | ^23.0.4 | Daily reminder notifications |
-| `timezone` | ^0.11.2 | Time-zone aware scheduling |
-| `cupertino_icons` | ^2.0.0 | iOS-style icons |
+| `intl` | ^0.20.3 | Date formatting and local date keys |
+| `proximity_sensor` | ^2.0.0 | Nose-touch rep detection |
+| `fl_chart` | ^1.3.2 | 14-day progress and body weight charts |
+| `flutter_local_notifications` | ^23.0.4 | Daily reminder |
+| `timezone` | ^0.11.2 | Timezone-aware notification scheduling |
+| `flutter_timezone` | ^5.1.1 | Resolve the device timezone |
 | `flutter_lints` (dev) | ^6.0.0 | Recommended lint set |
 
-### Android toolchain
+Inter is bundled from `assets/fonts/`; no font is downloaded at runtime.
 
-The Android build targets the toolchain shipped with Flutter 3.50.1:
+### Android toolchain
 
 | Component | Version |
 | --- | --- |
 | Gradle wrapper | 9.5.0 |
-| Android Gradle Plugin | 9.3.1 (built-in Kotlin, no KGP plugin) |
-| Kotlin (built-in) | 2.4.20 |
+| Android Gradle Plugin | 9.3.1, built-in Kotlin |
+| Kotlin | 2.4.20 |
 | `compileSdk` | 37 (required by `flutter_local_notifications` 23.x) |
-| Java toolchain | 17 + core-library desugaring |
+| Java | 17 with core-library desugaring |
 
----
+## License
 
-## 🔭 Roadmap (ideas, not commitments)
-
-- Weekly/monthly aggregates and streaks
-- Export history (CSV / share sheet)
-- Configurable workout sessions (sets × reps)
-- Light/dark theme toggle
-- Optional daily reminder notification
-
----
-
-## 📄 License
-
-MIT — see [LICENSE](LICENSE).
-
----
-
-*Generated with Flutter 3.50.1 · implemented with DeepSeek Harness (dsh) · verified with `flutter analyze` + `flutter test`.*
+No license file is included in this repository. All rights reserved by the author unless a license is added.

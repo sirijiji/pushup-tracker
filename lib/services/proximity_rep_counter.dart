@@ -18,7 +18,7 @@ import 'rep_counter.dart';
 /// MissingPluginException into `false`, so a non-plugin host isn't a crash).
 class ProximityRepCounter implements RepCounter {
   ProximityRepCounter({RepCountLogic? logic})
-      : _logic = logic ?? RepCountLogic();
+    : _logic = logic ?? RepCountLogic();
 
   final RepCountLogic _logic;
 

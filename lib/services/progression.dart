@@ -41,10 +41,10 @@ class ProgressivePlan {
   }
 
   ProgressivePlan copyWith({int? currentReps}) => ProgressivePlan(
-        sets: sets,
-        minReps: minReps,
-        maxReps: maxReps,
-        currentReps: currentReps ?? this.currentReps,
-        repStep: repStep,
-      );
+    sets: sets,
+    minReps: minReps,
+    maxReps: maxReps,
+    currentReps: currentReps ?? this.currentReps,
+    repStep: repStep,
+  );
 }

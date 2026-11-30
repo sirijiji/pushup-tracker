@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.sirisak.pushup_tracker"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23.x requires compileSdk 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

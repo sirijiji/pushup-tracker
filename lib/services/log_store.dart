@@ -29,7 +29,8 @@ class LogStore {
     if (raw == null) return DayLog();
     try {
       return DayLog.decode(raw);
-    } on FormatException {
+    } catch (_) {
+      // Corrupt or hand-edited prefs should not brick the app.
       return DayLog();
     }
   }
@@ -90,7 +91,11 @@ class LogStore {
 
   int get reminderMinute => _prefs.getInt(reminderMinuteKey) ?? 0;
 
-  Future<void> setReminder({required bool enabled, int hour = 18, int minute = 0}) async {
+  Future<void> setReminder({
+    required bool enabled,
+    int hour = 18,
+    int minute = 0,
+  }) async {
     await _prefs.setBool(reminderEnabledKey, enabled);
     await _prefs.setInt(reminderHourKey, hour);
     await _prefs.setInt(reminderMinuteKey, minute);

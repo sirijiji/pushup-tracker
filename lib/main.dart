@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens/home_page.dart';
@@ -9,8 +11,10 @@ import 'theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  await NotificationService().init();
   runApp(PushUpTrackerApp(store: LogStore(prefs)));
+  // Notification setup is best-effort and platform-conditional. It runs after
+  // the first frame, and scheduling awaits it again before use.
+  unawaited(NotificationService().init());
 }
 
 class PushUpTrackerApp extends StatelessWidget {

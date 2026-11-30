@@ -5,16 +5,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('LogStore plan persistence', () {
-    test('defaults to 3 sets x 8-12, target 8 when nothing is stored', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final store = LogStore(prefs);
-      final plan = store.loadPlan();
-      expect(plan.sets, 3);
-      expect(plan.minReps, 8);
-      expect(plan.maxReps, 12);
-      expect(plan.currentReps, 8);
-    });
+    test(
+      'defaults to 3 sets x 8-12, target 8 when nothing is stored',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final store = LogStore(prefs);
+        final plan = store.loadPlan();
+        expect(plan.sets, 3);
+        expect(plan.minReps, 8);
+        expect(plan.maxReps, 12);
+        expect(plan.currentReps, 8);
+      },
+    );
 
     test('round-trips a saved plan through SharedPreferences', () async {
       SharedPreferences.setMockInitialValues({});

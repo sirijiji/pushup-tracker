@@ -1,0 +1,575 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T18:53:10Z",
+  "title": "Design System: Push-up Tracker",
+  "extensions": {
+    "colorMeta": {
+      "brass": {
+        "role": "primary",
+        "displayName": "Aged Brass",
+        "canonical": "oklch(68.8% 0.1130 87.8)",
+        "tonalRamp": [
+          "#110A00",
+          "#2C2000",
+          "#4A3803",
+          "#745905",
+          "#9A7C2D",
+          "#BAA269",
+          "#D8C9A6",
+          "#F3EEE2"
+        ]
+      },
+      "brass-light": {
+        "role": "primary",
+        "displayName": "Polished Brass",
+        "canonical": "oklch(79.0% 0.1029 90.2)",
+        "tonalRamp": [
+          "#100A00",
+          "#2B2000",
+          "#493800",
+          "#725A05",
+          "#967E38",
+          "#B6A36F",
+          "#D6CAAA",
+          "#F2EEE3"
+        ]
+      },
+      "brass-deep": {
+        "role": "primary",
+        "displayName": "Burnished Brass",
+        "canonical": "oklch(59.8% 0.1014 86.6)",
+        "tonalRamp": [
+          "#110A00",
+          "#2C1F00",
+          "#4A3701",
+          "#765901",
+          "#987C39",
+          "#B8A270",
+          "#D7C9AA",
+          "#F3EEE3"
+        ]
+      },
+      "navy-panel": {
+        "role": "secondary",
+        "displayName": "Midnight Panel",
+        "canonical": "oklch(34.7% 0.0731 256.7)",
+        "tonalRamp": [
+          "#040B18",
+          "#122238",
+          "#253B5A",
+          "#425F86",
+          "#6782A8",
+          "#90A6C5",
+          "#BDCCE0",
+          "#EAEFF6"
+        ]
+      },
+      "navy-raised": {
+        "role": "secondary",
+        "displayName": "Raised Midnight",
+        "canonical": "oklch(44.2% 0.0803 256.8)",
+        "tonalRamp": [
+          "#030B19",
+          "#10223A",
+          "#233B5D",
+          "#3F5F8A",
+          "#6482AC",
+          "#8EA6C9",
+          "#BCCCE2",
+          "#EAEFF6"
+        ]
+      },
+      "navy-deep": {
+        "role": "secondary",
+        "displayName": "Deep Midnight",
+        "canonical": "oklch(28.3% 0.0668 259.1)",
+        "tonalRamp": [
+          "#050B17",
+          "#152236",
+          "#293B58",
+          "#475E83",
+          "#6A81A5",
+          "#93A6C3",
+          "#BFCBDE",
+          "#EBEFF5"
+        ]
+      },
+      "navy-foreground": {
+        "role": "secondary",
+        "displayName": "Blue Paper",
+        "canonical": "oklch(71.3% 0.0602 263.1)",
+        "tonalRamp": [
+          "#060B16",
+          "#182134",
+          "#2D3A55",
+          "#4C5E80",
+          "#6F80A2",
+          "#97A5C0",
+          "#C2CBDC",
+          "#EBEFF5"
+        ]
+      },
+      "night-bg": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "oklch(17.2% 0.0324 268.9)",
+        "tonalRamp": [
+          "#090B11",
+          "#1D212C",
+          "#353A49",
+          "#565D70",
+          "#798092",
+          "#9FA4B3",
+          "#C7CAD4",
+          "#EDEEF2"
+        ]
+      },
+      "night-bg-start": {
+        "role": "neutral",
+        "displayName": "Night Start",
+        "canonical": "oklch(20.8% 0.0398 265.8)",
+        "tonalRamp": [
+          "#080B12",
+          "#1C212E",
+          "#323A4C",
+          "#535D74",
+          "#768097",
+          "#9CA5B7",
+          "#C5CBD6",
+          "#EDEEF2"
+        ]
+      },
+      "night-surface": {
+        "role": "neutral",
+        "displayName": "Night Surface",
+        "canonical": "oklch(25.1% 0.0502 265.0)",
+        "tonalRamp": [
+          "#070B14",
+          "#1A2131",
+          "#303A51",
+          "#505D7A",
+          "#73809C",
+          "#9AA5BC",
+          "#C4CBD9",
+          "#ECEEF3"
+        ]
+      },
+      "night-surface-raised": {
+        "role": "neutral",
+        "displayName": "Night Surface Raised",
+        "canonical": "oklch(29.3% 0.0562 264.9)",
+        "tonalRamp": [
+          "#070B15",
+          "#192133",
+          "#2E3A53",
+          "#4E5D7E",
+          "#71809F",
+          "#98A5BE",
+          "#C3CBDB",
+          "#ECEEF4"
+        ]
+      },
+      "night-surface-high": {
+        "role": "neutral",
+        "displayName": "Night Surface High",
+        "canonical": "oklch(33.8% 0.0667 265.8)",
+        "tonalRamp": [
+          "#060B17",
+          "#182136",
+          "#2D3A58",
+          "#4C5D83",
+          "#6F80A5",
+          "#97A5C3",
+          "#C2CBDE",
+          "#EBEEF5"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "oklch(22.5% 0.0391 266.0)",
+        "tonalRamp": [
+          "#080B12",
+          "#1C212E",
+          "#323A4C",
+          "#535D74",
+          "#768096",
+          "#9CA5B7",
+          "#C5CBD6",
+          "#EDEEF2"
+        ]
+      },
+      "card-raised": {
+        "role": "neutral",
+        "displayName": "Card Raised",
+        "canonical": "oklch(26.6% 0.0544 267.8)",
+        "tonalRamp": [
+          "#070B15",
+          "#1A2133",
+          "#303A53",
+          "#505D7D",
+          "#73809F",
+          "#9AA4BD",
+          "#C4CADB",
+          "#ECEEF4"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "oklch(95.9% 0.0126 86.9)",
+        "tonalRamp": [
+          "#0C0B09",
+          "#23211D",
+          "#3D3A34",
+          "#615D56",
+          "#838079",
+          "#A7A49E",
+          "#CCCAC6",
+          "#EFEEED"
+        ]
+      },
+      "paper-dim": {
+        "role": "neutral",
+        "displayName": "Dim Paper",
+        "canonical": "oklch(75.6% 0.0309 264.4)",
+        "tonalRamp": [
+          "#080B11",
+          "#1D222B",
+          "#343B48",
+          "#555E6F",
+          "#788092",
+          "#9EA5B3",
+          "#C6CBD4",
+          "#EDEEF1"
+        ]
+      },
+      "paper-muted": {
+        "role": "neutral",
+        "displayName": "Muted Paper",
+        "canonical": "oklch(67.1% 0.0323 262.5)",
+        "tonalRamp": [
+          "#080B11",
+          "#1C222C",
+          "#333B49",
+          "#545E70",
+          "#778192",
+          "#9DA5B3",
+          "#C6CBD4",
+          "#EDEEF2"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(29.3% 0.0562 264.9)",
+        "tonalRamp": [
+          "#070B15",
+          "#192133",
+          "#2E3A53",
+          "#4E5D7E",
+          "#71809F",
+          "#98A5BE",
+          "#C3CBDB",
+          "#ECEEF4"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Sage Success",
+        "canonical": "oklch(66.8% 0.0455 167.6)",
+        "tonalRamp": [
+          "#040E0A",
+          "#13261F",
+          "#264137",
+          "#446658",
+          "#69897B",
+          "#92ABA0",
+          "#BFCFC8",
+          "#EAF0ED"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Brass Warning",
+        "canonical": "oklch(72.8% 0.1379 89.7)",
+        "tonalRamp": [
+          "#100A00",
+          "#2B2000",
+          "#493801",
+          "#735A00",
+          "#9D7C03",
+          "#BDA259",
+          "#DAC99E",
+          "#F4EEE0"
+        ]
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Rose Error",
+        "canonical": "oklch(67.8% 0.1124 20.4)",
+        "tonalRamp": [
+          "#1B0304",
+          "#3E0F12",
+          "#622225",
+          "#924042",
+          "#B56666",
+          "#D29190",
+          "#E9BEBD",
+          "#F9EAEA"
+        ]
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "Slate Info",
+        "canonical": "oklch(64.9% 0.0663 263.5)",
+        "tonalRamp": [
+          "#060B17",
+          "#172136",
+          "#2B3A58",
+          "#4A5D83",
+          "#6E80A5",
+          "#96A5C3",
+          "#C1CBDE",
+          "#EBEFF5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-lg": {
+        "displayName": "Display",
+        "purpose": "Hero daily count and rep-circle total; always inside a FittedBox."
+      },
+      "display-md": {
+        "displayName": "Display Medium",
+        "purpose": "Large celebratory numerals."
+      },
+      "display-sm": {
+        "displayName": "Display Small",
+        "purpose": "Rest-timer numerals and countdowns."
+      },
+      "headline-lg": {
+        "displayName": "Headline",
+        "purpose": "Screen greetings and the Home \"Time to push\" line."
+      },
+      "headline-sm": {
+        "displayName": "Headline Small",
+        "purpose": "Section headings on secondary screens."
+      },
+      "title-lg": {
+        "displayName": "Title Large",
+        "purpose": "Card and screen titles."
+      },
+      "title-md": {
+        "displayName": "Title Medium",
+        "purpose": "Supporting titles in a dimmer paper tone."
+      },
+      "body-lg": {
+        "displayName": "Body Large",
+        "purpose": "Reading copy and empty-state descriptions."
+      },
+      "body-md": {
+        "displayName": "Body Medium",
+        "purpose": "Card body copy and list content."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Timestamps, footnotes, and helper text."
+      },
+      "label-lg": {
+        "displayName": "Label Large",
+        "purpose": "Button text and control labels."
+      },
+      "label-md": {
+        "displayName": "Label Medium",
+        "purpose": "Stat captions, chips, and uppercase eyebrows."
+      }
+    },
+    "shadows": [
+      {
+        "name": "subtle",
+        "value": "0 2px 16px rgba(0, 0, 0, 0.04)",
+        "purpose": "Quietest separation for one-off floating panels."
+      },
+      {
+        "name": "card",
+        "value": "0 4px 24px rgba(0, 0, 0, 0.08)",
+        "purpose": "Elevated cards only; separates without lifting."
+      },
+      {
+        "name": "glow",
+        "value": "0 0 32px rgba(184, 150, 62, 0.13)",
+        "purpose": "Warm glow under the hero panel at goal."
+      },
+      {
+        "name": "accent-glow",
+        "value": "0 0 24px rgba(184, 150, 62, 0.13)",
+        "purpose": "Glow under the gold primary action."
+      }
+    ],
+    "motion": [
+      {
+        "name": "route-transition",
+        "value": "350ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Fade and slight slide into the workout screen."
+      },
+      {
+        "name": "sensor-pulse",
+        "value": "1200ms ease-in-out infinite alternate",
+        "purpose": "Live sensor ring breathing; disabled when animations are off."
+      },
+      {
+        "name": "press",
+        "value": "150ms ease-out",
+        "purpose": "Touch feedback on tappable surfaces."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "480px"
+      },
+      {
+        "name": "wide-content",
+        "value": "760px"
+      },
+      {
+        "name": "tablet",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one gold action per screen: finish, save, or confirm.",
+      "html": "<button class=\"ds-btn-primary\">Finish workout</button>",
+      "css": ".ds-btn-primary {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 48px;\n  padding: 16px 24px;\n  background: #B8963E;\n  color: #0A0F1E;\n  border: none;\n  border-radius: 16px;\n  font-family: 'Inter', system-ui, sans-serif;\n  font-size: 13px;\n  font-weight: 700;\n  letter-spacing: 0.5px;\n  cursor: pointer;\n  box-shadow: 0 0 24px rgba(184, 150, 62, 0.13);\n  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;\n}\n.ds-btn-primary:hover { background: #D4B86A; box-shadow: 0 0 32px rgba(184, 150, 62, 0.2); }\n.ds-btn-primary:active { background: #9A7B2E; transform: translateY(1px); box-shadow: none; }\n.ds-btn-primary:focus-visible { outline: 2px solid #F5F1E8; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet control for +1/+10 and in-session actions.",
+      "html": "<button class=\"ds-btn-secondary\">+10 reps</button>",
+      "css": ".ds-btn-secondary {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 48px;\n  padding: 14px 16px;\n  background: #131B2E;\n  color: #F5F1E8;\n  border: 1px solid #27365A;\n  border-radius: 16px;\n  font-family: 'Inter', system-ui, sans-serif;\n  font-size: 13px;\n  font-weight: 600;\n  letter-spacing: 0.5px;\n  cursor: pointer;\n  transition: background 0.15s ease, border-color 0.15s ease;\n}\n.ds-btn-secondary:hover { background: #1A2440; border-color: #35547F; }\n.ds-btn-secondary:active { background: #14294A; }\n.ds-btn-secondary:focus-visible { outline: 2px solid #B8963E; outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Brass text action for Cancel, View all, and Reset.",
+      "html": "<button class=\"ds-btn-text\">View all</button>",
+      "css": ".ds-btn-text {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 48px;\n  padding: 12px 16px;\n  background: transparent;\n  color: #B8963E;\n  border: none;\n  border-radius: 12px;\n  font-family: 'Inter', system-ui, sans-serif;\n  font-size: 13px;\n  font-weight: 600;\n  letter-spacing: 0.5px;\n  cursor: pointer;\n  transition: background 0.15s ease, color 0.15s ease;\n}\n.ds-btn-text:hover { background: rgba(184, 150, 62, 0.12); color: #D4B86A; }\n.ds-btn-text:active { background: rgba(184, 150, 62, 0.18); }\n.ds-btn-text:focus-visible { outline: 2px solid #B8963E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Filled, borderless input that gains a brass focus ring.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Body weight (kg)</span><input class=\"ds-field-input\" type=\"text\" value=\"78.4\" /></label>",
+      "css": ".ds-field {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  font-family: 'Inter', system-ui, sans-serif;\n}\n.ds-field-label {\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 0.5px;\n  color: #A6B0C4;\n}\n.ds-field-input {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 14px 16px;\n  background: #1E2B48;\n  color: #F5F1E8;\n  border: 1.5px solid transparent;\n  border-radius: 16px;\n  font-family: 'Inter', system-ui, sans-serif;\n  font-size: 14px;\n  font-weight: 400;\n  transition: border-color 0.15s ease;\n}\n.ds-field-input::placeholder { color: #8B96AA; }\n.ds-field-input:hover { border-color: #27365A; }\n.ds-field-input:focus { border-color: #B8963E; outline: none; }"
+    },
+    {
+      "name": "Navigation Icon Button",
+      "kind": "nav",
+      "refersTo": "nav-icon-button",
+      "description": "48dp back or action target at the top of a screen.",
+      "html": "<button class=\"ds-nav-btn\" aria-label=\"Back\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z\"/></svg></button>",
+      "css": ".ds-nav-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 48px;\n  height: 48px;\n  background: #1E2B48;\n  color: #A6B0C4;\n  border: 1px solid transparent;\n  border-radius: 12px;\n  cursor: pointer;\n  transition: background 0.15s ease, color 0.15s ease;\n}\n.ds-nav-btn:hover { background: #27365A; color: #F5F1E8; }\n.ds-nav-btn:active { background: #16213A; }\n.ds-nav-btn:focus-visible { outline: 2px solid #B8963E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Small status or preset tag; brass tint marks the active state.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-chip\">60s rest</span><span class=\"ds-chip ds-chip-active\">Sensor live</span></div>",
+      "css": ".ds-chips {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  font-family: 'Inter', system-ui, sans-serif;\n}\n.ds-chip {\n  display: inline-flex;\n  align-items: center;\n  padding: 6px 10px;\n  background: #1E2B48;\n  color: #F5F1E8;\n  border: 1px solid transparent;\n  border-radius: 12px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 0.5px;\n}\n.ds-chip-active {\n  background: rgba(184, 150, 62, 0.14);\n  border-color: rgba(184, 150, 62, 0.35);\n  color: #D4B86A;\n}"
+    },
+    {
+      "name": "Glass Card",
+      "kind": "card",
+      "refersTo": "card-glass",
+      "description": "The default matte panel: 90% card fill with a 1px warm hairline.",
+      "html": "<article class=\"ds-card\"><p class=\"ds-card-eyebrow\">TODAY</p><h3 class=\"ds-card-title\">Push-up volume</h3><p class=\"ds-card-body\">132 of 150 push-ups</p></article>",
+      "css": ".ds-card {\n  padding: 20px;\n  background: rgba(19, 27, 46, 0.9);\n  color: #F5F1E8;\n  border: 1px solid rgba(245, 241, 232, 0.06);\n  border-radius: 20px;\n  font-family: 'Inter', system-ui, sans-serif;\n}\n.ds-card-eyebrow {\n  margin: 0;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 1.5px;\n  text-transform: uppercase;\n  color: #8B96AA;\n}\n.ds-card-title {\n  margin: 8px 0 4px;\n  font-size: 18px;\n  font-weight: 600;\n  letter-spacing: -0.2px;\n  line-height: 1.3;\n}\n.ds-card-body {\n  margin: 0;\n  font-size: 14px;\n  line-height: 1.5;\n  color: #A6B0C4;\n}"
+    },
+    {
+      "name": "Hero Panel",
+      "kind": "card",
+      "refersTo": "hero-panel",
+      "description": "The goal surface: navy-to-brass gradient with the day's count.",
+      "html": "<section class=\"ds-hero\"><span class=\"ds-hero-tag\">GOAL REACHED</span><div class=\"ds-hero-count\">150</div><p class=\"ds-hero-sub\">of 150 push-ups</p><div class=\"ds-hero-track\"><span style=\"width: 100%\"></span></div></section>",
+      "css": ".ds-hero {\n  padding: 40px 24px;\n  background: linear-gradient(135deg, #1F3A5F 0%, #2A4A6F 55%, #B8963E 100%);\n  color: #F5F1E8;\n  border-radius: 24px;\n  text-align: center;\n  font-family: 'Inter', system-ui, sans-serif;\n  box-shadow: 0 0 32px rgba(184, 150, 62, 0.13);\n}\n.ds-hero-tag {\n  display: inline-block;\n  padding: 6px 12px;\n  background: rgba(245, 241, 232, 0.14);\n  border-radius: 999px;\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 1.5px;\n}\n.ds-hero-count {\n  margin-top: 16px;\n  font-size: 72px;\n  font-weight: 900;\n  line-height: 1;\n  letter-spacing: -3px;\n}\n.ds-hero-sub {\n  margin: 4px 0 20px;\n  font-size: 14px;\n  color: rgba(245, 241, 232, 0.75);\n}\n.ds-hero-track {\n  height: 5px;\n  background: rgba(245, 241, 232, 0.18);\n  border-radius: 999px;\n  overflow: hidden;\n}\n.ds-hero-track span {\n  display: block;\n  height: 100%;\n  background: #F5F1E8;\n  border-radius: 999px;\n}"
+    },
+    {
+      "name": "Rep Counter",
+      "kind": "custom",
+      "description": "The signature 280px disc with a brass ring and oversized count.",
+      "html": "<div class=\"ds-rep\"><div class=\"ds-rep-inner\"><span class=\"ds-rep-value\">42</span><span class=\"ds-rep-label\">REPS</span></div></div>",
+      "css": ".ds-rep {\n  display: grid;\n  place-items: center;\n  width: 280px;\n  height: 280px;\n  background: #16213A;\n  border: 8px solid #B8963E;\n  border-radius: 50%;\n  box-shadow: 0 0 32px rgba(184, 150, 62, 0.13);\n  font-family: 'Inter', system-ui, sans-serif;\n}\n.ds-rep-inner {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n  width: 220px;\n  height: 220px;\n  background: #0A0F1E;\n  border-radius: 50%;\n}\n.ds-rep-value {\n  color: #F5F1E8;\n  font-size: 80px;\n  font-weight: 900;\n  line-height: 1;\n  letter-spacing: -3px;\n}\n.ds-rep-label {\n  color: #8B96AA;\n  font-size: 12px;\n  font-weight: 600;\n  letter-spacing: 1.5px;\n}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Members' Club",
+    "overview": "The app should feel like a members' club before opening: dark paneled surfaces, brass fittings, warm paper text, and no one raising their voice. The room is quiet so the one action that matters can be lit. That is the operating principle behind every screen: midnight navy holds the field, aged brass marks what you can act on, and nothing decorative competes with the count.\n\nDensity is moderate and deliberate. Home carries a greeting, one hero count, a four-up stat row, three quick actions, a goal card, and four destinations, but the 28-32px section rhythm and the flat glass cards keep it legible. The workout screen strips down to a single 280px circle and a three-button control row. Charts and calendars stay matte: no gridlines fighting the data, no bright categorical colors.\n\nThe type is one family doing all the work. Display sizes are set heavy and tight, as if engraved; labels are small, letterspaced, and uppercase when they label a section. The result should read hushed, disciplined, and premium, never like a neon gym, a confetti streak animation, or default Material blue.",
+    "keyCharacteristics": [
+      "Midnight navy as the room; aged brass as the light.",
+      "Flat panels with 1px hairline borders; glow reserved for the hero and the primary action.",
+      "Warm paper text, never pure white except on navy fills.",
+      "One bundled family (Inter) with a tight, heavy display voice.",
+      "Generous 16-24px corners and 48dp touch targets.",
+      "The count is the largest thing on the screen."
+    ],
+    "rules": [
+      {
+        "name": "The Brass Is For Action Rule",
+        "body": "Brass appears only where the user can act or where progress is measured. It should cover no more than about a tenth of any screen; its rarity is what makes the gold action read.",
+        "section": "colors"
+      },
+      {
+        "name": "The Midnight Is Not Ink Rule",
+        "body": "navy-panel, navy-raised, and navy-deep are fills, never text or icon colors on dark surfaces. Use brass, paper, or navy-foreground when something must be read.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Paper Rule",
+        "body": "Text uses paper, paper-dim, or paper-muted. Pure white is permitted only inside the navy hero and on brass-filled buttons, where the fill supplies the contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tight Display Rule",
+        "body": "Every display size above 28px gets negative tracking (-0.6 to -3px) and a line height near 1.0-1.2. Display text is never set at default tracking; looseness breaks the engraved voice.",
+        "section": "typography"
+      },
+      {
+        "name": "The Small Caps Rule",
+        "body": "Section labels and eyebrows are uppercase with 1.5px tracking. Do not use them for sentences or multi-line text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lit Action Rule",
+        "body": "If it glows, it can be tapped or it is the hero. Decorative cards never carry a shadow; add a hairline border instead.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep brass for action, progress, and live state; aim for 10% or less of a screen.",
+      "Do use 1px hairline borders and tonal surface steps before reaching for a shadow.",
+      "Do use warm paper (#F5F1E8) for text and reserve pure white for navy fills.",
+      "Do keep the count the largest element on any tracking screen.",
+      "Do use 48dp targets, 20px card radii, and 28-32px section rhythm.",
+      "Do letterspace and uppercase small section labels at 1.5px."
+    ],
+    "donts": [
+      "Don't use navy-panel, navy-raised, or navy-deep as text or icon colors on dark surfaces (1.5:1 and 2.2:1).",
+      "Don't introduce a second accent hue; semantic colors are states, not decoration.",
+      "Don't add glow to passive cards or list rows.",
+      "Don't set display type at default tracking or light weights.",
+      "Don't use pure white body text outside the hero or a brass-filled control.",
+      "Don't make the app look like a neon gym: no confetti, no saturated gradients beyond the established navy-brass pair, no gamified mascots."
+    ]
+  }
+}

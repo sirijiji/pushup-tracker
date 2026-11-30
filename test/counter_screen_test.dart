@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pushup_tracker/models/workout_session.dart';
 import 'package:pushup_tracker/screens/counter_screen.dart';
@@ -100,6 +101,60 @@ void main() {
     expect(find.text('Rest time'), findsOneWidget);
     expect(find.text('Set 1'), findsOneWidget);
     expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '4');
+  });
+
+  testWidgets('rep circle can be activated by assistive technology', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final counter = FakeRepCounter();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CounterScreen(
+          counter: counter,
+          initialPlan: const ProgressivePlan(currentReps: 8, sets: 3),
+          onSessionComplete: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final node = tester.semantics.find(
+      find.bySemanticsLabel('0 reps recorded. Add one rep'),
+    );
+    final data = node.getSemanticsData();
+    expect(data.hasAction(SemanticsAction.tap), isTrue);
+    expect(data.flagsCollection.isButton, isTrue);
+
+    tester.semantics.tap(
+      find.semantics.byLabel('0 reps recorded. Add one rep'),
+    );
+    await tester.pump();
+    expect(tester.widget<Text>(find.byKey(const Key('repTotal'))).data, '1');
+    handle.dispose();
+  });
+
+  testWidgets('counter lays out in landscape without overflow', (tester) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CounterScreen(
+          counter: FakeRepCounter(),
+          initialPlan: const ProgressivePlan(currentReps: 8, sets: 3),
+          onSessionComplete: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Finish workout'), findsOneWidget);
   });
 
   testWidgets('Done calls onSessionComplete with the session and pops', (

@@ -1,12 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   // "Old Money" palette: deep oxford blues + muted golds — disciplined, classic aesthetic
+  // primary and primaryLight are decorative (gradients, fills). They are too
+  // dark for text, icons, or chart strokes on the card surface; use
+  // primaryForeground or accent for anything that must be read.
   static const Color primary = Color(0xFF1F3A5F);
   static const Color primaryLight = Color(0xFF35547F);
   static const Color primaryDark = Color(0xFF14294A);
+  // 6.7:1 on card, 7.5:1 on background.
+  static const Color primaryForeground = Color(0xFF8FA3C9);
   static const Color accent = Color(0xFFB8963E);
   static const Color accentLight = Color(0xFFD4B86A);
   static const Color accentDark = Color(0xFF9A7B2E);
@@ -20,9 +25,12 @@ class AppColors {
   static const Color cardElevated = Color(0xFF1A2440);
   static const Color textPrimary = Color(0xFFF5F1E8);
   static const Color textSecondary = Color(0xFFA6B0C4);
-  static const Color textMuted = Color(0xFF5F6B80);
+  // 5.7:1 on card, 6.4:1 on background.
+  static const Color textMuted = Color(0xFF8B96AA);
   static const Color divider = Color(0xFF1E2B48);
-  static const Color error = Color(0xFFB85C5C);
+  // Lightened so error text and destructive labels stay legible on dark
+  // surfaces (5.4:1 on card) while still reading as error.
+  static const Color error = Color(0xFFD47A7A);
   static const Color success = Color(0xFF7A9E8F);
   static const Color warning = Color(0xFFC9A227);
   static const Color info = Color(0xFF7A8FB8);
@@ -94,25 +102,40 @@ class AppSpacing {
 
 class AppTheme {
   static ThemeData get darkTheme {
-    final textTheme = GoogleFonts.interTextTheme().apply(
-      bodyColor: AppColors.textPrimary,
-      displayColor: AppColors.textPrimary,
-    );
+    final textTheme = Typography.material2021(platform: defaultTargetPlatform)
+        .white
+        .apply(
+          fontFamily: 'Inter',
+          bodyColor: AppColors.textPrimary,
+          displayColor: AppColors.textPrimary,
+        );
 
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.background,
-      splashColor: AppColors.primary.withValues(alpha: 0.08),
-      highlightColor: AppColors.primary.withValues(alpha: 0.04),
+      splashColor: AppColors.accent.withValues(alpha: 0.10),
+      highlightColor: AppColors.accent.withValues(alpha: 0.05),
+      // Interactive Material components (switch, cursor, progress, selection)
+      // take the gold accent, which is legible on every surface. Primary navy
+      // is reserved for decorative gradients and fills.
       colorScheme: const ColorScheme.dark(
-        primary: AppColors.primary,
-        secondary: AppColors.accent,
+        primary: AppColors.accent,
+        onPrimary: AppColors.background,
+        secondary: AppColors.primaryForeground,
+        onSecondary: AppColors.background,
         surface: AppColors.surface,
-        error: AppColors.error,
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
         onSurface: AppColors.textPrimary,
+        surfaceContainerHighest: AppColors.surfaceLight,
+        onSurfaceVariant: AppColors.textSecondary,
+        outline: AppColors.textMuted,
+        error: AppColors.error,
+        onError: AppColors.background,
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: AppColors.accent,
+        selectionColor: AppColors.accent.withValues(alpha: 0.32),
+        selectionHandleColor: AppColors.accent,
       ),
       textTheme: textTheme.copyWith(
         displayLarge: textTheme.displayLarge?.copyWith(
@@ -230,10 +253,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -244,19 +264,14 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           ),
-          textStyle: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.textSecondary,
-          textStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-          ),
+          foregroundColor: AppColors.accent,
+          minimumSize: const Size(48, 48),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -280,9 +295,12 @@ class AppTheme {
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
         ),
-        hintStyle: const TextStyle(color: AppColors.textMuted),
+        hintStyle: const TextStyle(color: AppColors.textSecondary),
         labelStyle: const TextStyle(color: AppColors.textSecondary),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surfaceLight,

@@ -4,11 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class BodyWeight {
   BodyWeight({Map<DateTime, double>? entries})
-      : _entries = {
-          for (final entry in (entries ?? const {}).entries)
-            DateTime(entry.key.year, entry.key.month, entry.key.day):
-                entry.value,
-        };
+    : _entries = {
+        for (final entry in (entries ?? const {}).entries)
+          DateTime(entry.key.year, entry.key.month, entry.key.day): entry.value,
+      };
 
   final Map<DateTime, double> _entries;
 
@@ -24,10 +23,10 @@ class BodyWeight {
   Map<DateTime, double> get entries => Map.unmodifiable(_entries);
 
   String encode() => jsonEncode({
-        for (final entry in _entries.entries)
-          '${entry.key.year}-${entry.key.month.toString().padLeft(2, '0')}-${entry.key.day.toString().padLeft(2, '0')}':
-              entry.value,
-      });
+    for (final entry in _entries.entries)
+      '${entry.key.year}-${entry.key.month.toString().padLeft(2, '0')}-${entry.key.day.toString().padLeft(2, '0')}':
+          entry.value,
+  });
 
   static BodyWeight decode(String json) {
     final decoded = jsonDecode(json);
@@ -55,7 +54,8 @@ class BodyWeightStore {
     if (raw == null) return BodyWeight();
     try {
       return BodyWeight.decode(raw);
-    } on FormatException {
+    } catch (_) {
+      // Corrupt or hand-edited prefs should not brick the app.
       return BodyWeight();
     }
   }

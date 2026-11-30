@@ -2,7 +2,7 @@
 
 A minimal, offline-first Flutter app that helps you **track and follow your push-ups** — log reps for today, set a daily goal, and keep an eye on your last 7 days of progress.
 
-Built with Flutter **3.47.0** (stable). No accounts, no ads, no cloud — your data stays on your device.
+Built with Flutter **3.50.1** (stable) and Material via **`material_ui`**. No accounts, no ads, no cloud — your data stays on your device.
 
 ---
 
@@ -52,7 +52,7 @@ Single-screen app (`HomePage`) with three logical sections:
 
 ### Prerequisites
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) **3.47.0** or newer (Dart ^3.13.0)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) **3.50.1** or newer (Dart ^3.14.0)
 - A target platform toolchain: Android Studio / Xcode / Linux desktop deps
 - (Optional) A device or emulator
 
@@ -140,10 +140,29 @@ Design notes:
 
 | Package | Version | Purpose |
 | --- | --- | --- |
-| `flutter` (SDK) | ^3.47.0 | Framework |
-| `shared_preferences` | ^2.5.5 | Local key-value persistence |
+| `flutter` (SDK) | ^3.50.1 | Framework (Dart ^3.14.0) |
+| `material_ui` | ^1.11.1 | Material Design widgets (replaces the deprecated `package:flutter/material.dart`) |
+| `shared_preferences` | ^2.5.6 | Local key-value persistence |
 | `intl` | ^0.20.3 | Date formatting (`yyyy-MM-dd` keys) |
+| `google_fonts` | ^9.0.0 | Inter typeface |
+| `fl_chart` | ^1.3.2 | Bar chart on the progress screen |
+| `proximity_sensor` | ^2.0.0 | Nose-touch rep counter |
+| `flutter_local_notifications` | ^23.0.4 | Daily reminder notifications |
+| `timezone` | ^0.11.2 | Time-zone aware scheduling |
+| `cupertino_icons` | ^2.0.0 | iOS-style icons |
 | `flutter_lints` (dev) | ^6.0.0 | Recommended lint set |
+
+### Android toolchain
+
+The Android build targets the toolchain shipped with Flutter 3.50.1:
+
+| Component | Version |
+| --- | --- |
+| Gradle wrapper | 9.5.0 |
+| Android Gradle Plugin | 9.3.1 (built-in Kotlin, no KGP plugin) |
+| Kotlin (built-in) | 2.4.20 |
+| `compileSdk` | 37 (required by `flutter_local_notifications` 23.x) |
+| Java toolchain | 17 + core-library desugaring |
 
 ---
 
@@ -163,4 +182,4 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-*Generated with Flutter 3.47.0 · implemented with DeepSeek Harness (dsh) · verified with `flutter analyze` + `flutter test`.*
+*Generated with Flutter 3.50.1 · implemented with DeepSeek Harness (dsh) · verified with `flutter analyze` + `flutter test`.*

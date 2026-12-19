@@ -8,6 +8,7 @@ import '../services/progression.dart';
 import '../services/rep_counter.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
+import '../widgets/workout_artwork.dart';
 
 class CounterScreen extends StatefulWidget {
   const CounterScreen({
@@ -241,6 +242,8 @@ class _CounterScreenState extends State<CounterScreen>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final targetReps = _plan.currentReps * _plan.sets;
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
 
     return PopScope(
       canPop: false,
@@ -255,11 +258,11 @@ class _CounterScreenState extends State<CounterScreen>
             maxWidth: 600,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final isLandscape =
-                    constraints.maxWidth > constraints.maxHeight;
                 final circleSize = isLandscape
                     ? (constraints.maxHeight * 0.42).clamp(140.0, 200.0)
                     : 280.0;
+                final showArtwork =
+                    !isLandscape && MediaQuery.sizeOf(context).height >= 760;
 
                 return Column(
                   children: [
@@ -309,7 +312,12 @@ class _CounterScreenState extends State<CounterScreen>
                     Expanded(
                       child: isLandscape
                           ? _buildLandscapeBody(theme, targetReps, circleSize)
-                          : _buildPortraitBody(theme, targetReps, circleSize),
+                          : _buildPortraitBody(
+                              theme,
+                              targetReps,
+                              circleSize,
+                              showArtwork,
+                            ),
                     ),
                     _buildControls(theme, compact: isLandscape),
                   ],
@@ -326,13 +334,18 @@ class _CounterScreenState extends State<CounterScreen>
     ThemeData theme,
     int targetReps,
     double circleSize,
+    bool showArtwork,
   ) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+        padding: EdgeInsets.fromLTRB(20, showArtwork ? 16 : 24, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (showArtwork) ...[
+              const WorkoutArtwork(),
+              const SizedBox(height: 20),
+            ],
             _buildCircleCounter(theme, targetReps, circleSize),
             const SizedBox(height: 32),
             if (_isResting) _buildRestTimer(theme) else _buildSetInfo(theme),
@@ -608,16 +621,26 @@ class _CounterScreenState extends State<CounterScreen>
             child: const Icon(Icons.repeat, color: AppColors.accent, size: 16),
           ),
           const SizedBox(width: 12),
-          Text(
-            'Current set: ',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 14),
-          ),
-          Text(
-            '$_setReps reps',
-            style: TextStyle(
-              color: AppColors.accent,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Current set: ',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+                  ),
+                  Text(
+                    '$_setReps reps',
+                    style: TextStyle(
+                      color: AppColors.accent,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

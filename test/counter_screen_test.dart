@@ -8,6 +8,12 @@ import 'package:pushup_tracker/services/proximity_rep_counter.dart';
 
 void main() {
   testWidgets('counter shows 0 and the target line on open', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
     final counter = FakeRepCounter();
     await tester.pumpWidget(
       MaterialApp(
@@ -155,6 +161,107 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Finish workout'), findsOneWidget);
+    expect(find.byKey(const Key('workoutArtwork')), findsNothing);
+  });
+
+  testWidgets(
+    'portrait workout shows the push-up artwork with image semantics',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CounterScreen(
+            counter: FakeRepCounter(),
+            initialPlan: const ProgressivePlan(currentReps: 8, sets: 3),
+            onSessionComplete: (_, _) {},
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byKey(const Key('workoutArtwork')), findsOneWidget);
+      final artworkImage = tester.widget<Image>(
+        find.descendant(
+          of: find.byKey(const Key('workoutArtwork')),
+          matching: find.byType(Image),
+        ),
+      );
+      expect(artworkImage.fit, BoxFit.contain);
+      final node = tester.semantics.find(
+        find.bySemanticsLabel('Illustration of an athlete doing a push-up'),
+      );
+      expect(node.getSemanticsData().flagsCollection.isImage, isTrue);
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    },
+  );
+
+  testWidgets('tall small portrait shows artwork and keeps the rep total', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(padding: const EdgeInsets.only(top: 24, bottom: 24)),
+            child: CounterScreen(
+              counter: FakeRepCounter(),
+              initialPlan: const ProgressivePlan(currentReps: 8, sets: 3),
+              onSessionComplete: (_, _) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // 360x800 viewport with system insets still has 752 px of usable height,
+    // but the visibility threshold follows the full viewport height.
+    expect(find.byKey(const Key('workoutArtwork')), findsOneWidget);
+    expect(find.byKey(const Key('repTotal')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('short portrait hides artwork to protect counter and controls', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CounterScreen(
+          counter: FakeRepCounter(),
+          initialPlan: const ProgressivePlan(currentReps: 8, sets: 3),
+          onSessionComplete: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(const Key('workoutArtwork')), findsNothing);
+    expect(find.byKey(const Key('repTotal')), findsOneWidget);
+    expect(find.text('Finish workout'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Done calls onSessionComplete with the session and pops', (

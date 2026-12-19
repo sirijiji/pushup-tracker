@@ -172,7 +172,7 @@ components:
 
 The app should feel like a members' club before opening: dark paneled surfaces, brass fittings, warm paper text, and no one raising their voice. The room is quiet so the one action that matters can be lit. That is the operating principle behind every screen: midnight navy holds the field, aged brass marks what you can act on, and nothing decorative competes with the count.
 
-Density is moderate and deliberate. Home carries a greeting, one hero count, a four-up stat row, three quick actions, a goal card, and four destinations, but the 28-32px section rhythm and the flat glass cards keep it legible. The workout screen strips down to a single 280px circle and a three-button control row. Charts and calendars stay matte: no gridlines fighting the data, no bright categorical colors.
+Density is moderate and deliberate. Home carries a greeting, one hero count, a four-up stat row, three quick actions, a goal card, and four destinations, but the 28-32px section rhythm and the flat glass cards keep it legible. The workout screen strips down to a 280px circle and a three-button control row; on tall portrait screens it adds one panoramic engraved push-up card above the circle, while landscape and short portrait screens omit the card so the count stays dominant. Charts and calendars stay matte: no gridlines fighting the data, no bright categorical colors.
 
 The type is one family doing all the work. Display sizes are set heavy and tight, as if engraved; labels are small, letterspaced, and uppercase when they label a section. The result should read hushed, disciplined, and premium, never like a neon gym, a confetti streak animation, or default Material blue.
 
@@ -314,6 +314,12 @@ Restrained and tactile: matte surfaces, quiet edges, one brass action per screen
 ### Signature: Rep Counter
 A 280px `night-surface` disc with a 260px, 8px brass progress arc, a 220px inner disc, the total in 80px display weight, the word "reps" in 14px letterspaced caps, and a "Tap to add" pill when the sensor is unavailable. The disc scales 0.97-1.03 in a 1.2s loop while the sensor is live, and stops when animations are disabled.
 
+### Signature: Workout Artwork
+A 120px-high card spanning the content width (20px side padding) above the portrait rep circle, with 20px radius and a 1px warm-paper hairline at 6% alpha. It displays the bundled 1280x533 engraving `assets/images/workout_pushup.webp`: warm-paper linework with brass shadows on a midnight navy field. The image uses `BoxFit.contain` over a `#09101F` backdrop that matches the artwork navy, so hands, feet, and the floor line are never cropped as the card widens. Shown only when the viewport is portrait and at least 760 logical pixels tall; never shown in landscape or on shorter portrait screens, never tappable. Exposed to accessibility as an image labeled "Illustration of an athlete doing a push-up".
+
+### Signature: Launcher Icon
+A bold brass (`#B8963E` to `#D4B86A`) side-view push-up silhouette with one rep arc on a midnight navy rounded square. Legacy icons use a 22.5% corner radius; adaptive foreground and monochrome layers keep the emblem inside the central safe zone on transparent backgrounds, with `#14294A` as the adaptive background color.
+
 ### Signature: Hero Panel
 A 24px-radius panel filled with the primary navy gradient (or the navy-to-brass hero gradient at goal), 40px vertical padding, a small translucent "Today"/"Goal reached" pill, the 72px count, "of N push-ups" at 75% white, and a 5px white progress track. This is the only large surface allowed a glow.
 
@@ -326,6 +332,7 @@ A 24px-radius panel filled with the primary navy gradient (or the navy-to-brass 
 - **Do** keep the count the largest element on any tracking screen.
 - **Do** use 48dp targets, 20px card radii, and 28-32px section rhythm.
 - **Do** letterspace and uppercase small section labels at 1.5px.
+- **Do** keep the workout artwork passive and subordinate: omit it whenever it would push the rep circle or controls out of easy reach.
 
 ### Don't:
 - **Don't** use `navy-panel`, `navy-raised`, or `navy-deep` as text or icon colors on dark surfaces (1.5:1 and 2.2:1).
@@ -334,3 +341,4 @@ A 24px-radius panel filled with the primary navy gradient (or the navy-to-brass 
 - **Don't** set display type at default tracking or light weights.
 - **Don't** use pure white body text outside the hero or a brass-filled control.
 - **Don't** make the app look like a neon gym: no confetti, no saturated gradients beyond the established navy-brass pair, no gamified mascots.
+- **Don't** show the workout artwork in landscape or on short portrait viewports, and never make it compete with the count for size or contrast.

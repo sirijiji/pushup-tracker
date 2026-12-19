@@ -28,7 +28,7 @@ The proximity sensor counts a rep on the near-to-far transition (the body leaves
 
 ## Capabilities and Constraints
 
-- Confirmed: daily count and goal, manual +1/+10, hands-free session counter with per-set history and rest timer, progressive plan, presets, streaks, achievements, calendar heat map, 14-day bar chart, body-weight log with estimated volume, daily local notification.
+- Confirmed: daily count and goal, manual +1/+10, hands-free session counter with per-set history and rest timer, progressive plan, presets, streaks, achievements, calendar heat map, 14-day bar chart, body-weight log with estimated volume, daily local notification, a custom adaptive launcher icon, and a locally generated push-up illustration on tall portrait workout screens.
 - Rep counting is a heuristic (near/far threshold plus a 350 ms minimum gap), not form or depth detection.
 - The proximity sensor is optional on the device; when absent the app must remain fully usable through tapping.
 - Android only. iOS has no proximity sensor access and is not a release target; the `ios/` folder is inherited Flutter scaffolding.
@@ -42,9 +42,9 @@ The proximity sensor counts a rep on the near-to-far transition (the body leaves
 
 ## Evidence on Hand
 
-- A working Flutter app with source, widget/unit tests, and bundled Inter font weights.
+- A working Flutter app with source, widget/unit/asset tests, bundled Inter font weights, a locally generated brass push-up launcher icon (legacy, adaptive, and monochrome layers), and one locally generated editorial push-up illustration bundled as WebP for the workout screen.
 - No testimonials, user counts, press, analytics, or marketing claims exist; future work must not fabricate them.
-- No photographic or illustrative assets exist beyond the bundled fonts.
+- No photographic assets, third-party brand assets, or other illustrations exist beyond the locally generated icon and workout artwork.
 
 ## Product Principles
 

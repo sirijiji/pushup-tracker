@@ -66,6 +66,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/images/
+
   # Inter is bundled so the app renders identically offline and at first frame.
   fonts:
     - family: Inter

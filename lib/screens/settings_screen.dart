@@ -6,9 +6,16 @@ import '../theme/app_theme.dart';
 import '../widgets/app_widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.store});
+  const SettingsScreen({
+    super.key,
+    required this.store,
+    this.notificationsSupported,
+  });
 
   final LogStore store;
+
+  /// Test and preview seam for platforms where reminders are available.
+  final bool? notificationsSupported;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -19,7 +26,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late int _reminderHour;
   late int _reminderMinute;
   final _notifications = NotificationService();
-  late final bool _notificationsSupported = _notifications.supportsReminders;
+  late final bool _notificationsSupported =
+      widget.notificationsSupported ?? _notifications.supportsReminders;
   bool _savingReminder = false;
 
   @override
@@ -159,7 +167,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         else
                           _buildUnsupportedCard(theme),
                         const SizedBox(height: 24),
-                        _buildPermissionNote(theme),
+                        _buildPrivacyNote(),
                       ],
                     ),
                   ),
@@ -318,12 +326,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildPermissionNote(ThemeData theme) {
-    final message = _notificationsSupported
-        ? 'Reminders need notification permission. If no alert appears, '
-              'allow notifications for Push-up Tracker in system settings.'
-        : 'Your workout data never leaves this device.';
-
+  Widget _buildPrivacyNote() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -333,11 +336,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline, color: AppColors.textMuted, size: 18),
+          Icon(Icons.lock_outline, color: AppColors.textMuted, size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              message,
+              'Your workout data never leaves this device.',
               style: TextStyle(
                 color: AppColors.textMuted,
                 fontSize: 12,

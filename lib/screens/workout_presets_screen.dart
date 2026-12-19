@@ -32,7 +32,7 @@ class _WorkoutPresetsScreenState extends State<WorkoutPresetsScreen> {
       SnackBar(
         content: Row(
           children: [
-            Icon(Icons.check_circle, color: preset.color, size: 18),
+            Icon(Icons.check_circle, color: AppColors.accent, size: 18),
             const SizedBox(width: 10),
             Expanded(child: Text('${preset.name} activated')),
           ],
@@ -154,7 +154,7 @@ class _WorkoutPresetsScreenState extends State<WorkoutPresetsScreen> {
           padding: const EdgeInsets.all(18),
           decoration: AppDecorations.glass(
             borderColor: isActive
-                ? preset.color.withValues(alpha: 0.4)
+                ? AppColors.accent.withValues(alpha: 0.4)
                 : AppColors.surfaceLight,
           ),
           child: Row(
@@ -162,10 +162,10 @@ class _WorkoutPresetsScreenState extends State<WorkoutPresetsScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: preset.color.withValues(alpha: 0.15),
+                  color: AppColors.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(preset.icon, color: preset.color, size: 26),
+                child: Icon(preset.icon, color: AppColors.accent, size: 26),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -177,7 +177,9 @@ class _WorkoutPresetsScreenState extends State<WorkoutPresetsScreen> {
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
-                        color: isActive ? preset.color : AppColors.textPrimary,
+                        color: isActive
+                            ? AppColors.accent
+                            : AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -194,13 +196,13 @@ class _WorkoutPresetsScreenState extends State<WorkoutPresetsScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: preset.color.withValues(alpha: 0.1),
+                        color: AppColors.accent.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        '${preset.plan.sets} sets x ${preset.plan.minReps}-${preset.plan.maxReps} reps',
+                        '${preset.plan.sets} × ${preset.plan.minReps}-${preset.plan.maxReps} reps',
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: preset.color,
+                          color: AppColors.accent,
                         ),
                       ),
                     ),
@@ -208,7 +210,11 @@ class _WorkoutPresetsScreenState extends State<WorkoutPresetsScreen> {
                 ),
               ),
               if (isActive)
-                Icon(Icons.radio_button_checked, color: preset.color, size: 22)
+                Icon(
+                  Icons.radio_button_checked,
+                  color: AppColors.accent,
+                  size: 22,
+                )
               else
                 Icon(
                   Icons.radio_button_unchecked,

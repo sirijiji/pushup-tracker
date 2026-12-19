@@ -58,7 +58,7 @@ Home-plus-workout placement was considered and rejected because it would add bra
 
 - Horizontal panoramic side view of an athlete holding the bottom of a push-up on a floor line, engraved/editorial line work with warm paper highlights and brass accents on a midnight navy field. No text, no logos, no UI.
 - Master: 1536x640 PNG; bundled asset: 1280x533 lossy WebP under `assets/images/workout_pushup.webp`.
-- Integrated as `WorkoutArtwork` (`lib/widgets/workout_artwork.dart`): 120 px tall rounded card (20 px radius, 1 px hairline border) above the rep circle in the portrait body.
+- Integrated as `WorkoutArtwork` (`lib/widgets/workout_artwork.dart`): a frameless 96 px tall rounded band (20 px radius, 86% opacity, no hairline border) above the rep circle in the portrait body. Updated after the UI audit so the count remains the dominant element.
 - Visibility rule: portrait only and viewport height at least 760 logical pixels. Hidden in landscape and on shorter portrait screens so the rep circle and controls keep priority. The image is contained (never cropped) over a backdrop matching its `#09101F` navy, so the figure and floor line survive wide portrait widths such as tablets.
 - Accessibility: exposed as an image with label "Illustration of an athlete doing a push-up"; no interaction.
 

@@ -187,6 +187,14 @@ void main() {
       await tester.pump();
 
       expect(find.byKey(const Key('workoutArtwork')), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const Key('workoutArtwork'))).height,
+        96,
+      );
+      final artwork = tester.widget<Container>(
+        find.byKey(const Key('workoutArtwork')),
+      );
+      expect(artwork.foregroundDecoration, isNull);
       final artworkImage = tester.widget<Image>(
         find.descendant(
           of: find.byKey(const Key('workoutArtwork')),

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/day_log.dart';
-import '../theme/app_theme.dart';
 
 class Achievement {
   const Achievement({
@@ -9,7 +8,8 @@ class Achievement {
     required this.title,
     required this.description,
     required this.icon,
-    required this.color,
+    required this.progress,
+    required this.target,
     required this.unlocked,
   });
 
@@ -17,8 +17,14 @@ class Achievement {
   final String title;
   final String description;
   final IconData icon;
-  final Color color;
+  final int progress;
+  final int target;
   final bool unlocked;
+}
+
+int _capped(int value, int target) {
+  if (value < 0) return 0;
+  return value > target ? target : value;
 }
 
 class Stats {
@@ -67,106 +73,127 @@ class Stats {
 
   List<Achievement> get achievements {
     final streak = currentStreak;
+    final bestStreak = streak > longestStreak ? streak : longestStreak;
     final total = totalPushUps;
     final best = bestDay;
     final days = totalDaysActive;
 
+    Achievement make({
+      required String id,
+      required String title,
+      required String description,
+      required IconData icon,
+      required int value,
+      required int target,
+    }) {
+      final progress = _capped(value, target);
+      return Achievement(
+        id: id,
+        title: title,
+        description: description,
+        icon: icon,
+        progress: progress,
+        target: target,
+        unlocked: progress >= target,
+      );
+    }
+
     return [
-      Achievement(
+      make(
         id: 'first_rep',
         title: 'First Rep',
         description: 'Complete your first push-up',
         icon: Icons.bolt,
-        color: AppColors.warning,
-        unlocked: total >= 1,
+        value: total,
+        target: 1,
       ),
-      Achievement(
+      make(
         id: 'ten_reps',
         title: 'Getting Started',
         description: 'Complete 10 push-ups in a day',
         icon: Icons.trending_up,
-        color: AppColors.primaryForeground,
-        unlocked: best >= 10,
+        value: best,
+        target: 10,
       ),
-      Achievement(
+      make(
         id: 'fifty_reps',
         title: 'Half Century',
         description: 'Complete 50 push-ups in a day',
         icon: Icons.star,
-        color: AppColors.accent,
-        unlocked: best >= 50,
+        value: best,
+        target: 50,
       ),
-      Achievement(
+      make(
         id: 'hundred_reps',
         title: 'Century',
         description: 'Complete 100 push-ups in a day',
         icon: Icons.emoji_events,
-        color: AppColors.error,
-        unlocked: best >= 100,
+        value: best,
+        target: 100,
       ),
-      Achievement(
+      make(
         id: 'streak_3',
         title: 'Consistent',
         description: '3-day streak',
         icon: Icons.local_fire_department,
-        color: AppColors.warning,
-        unlocked: streak >= 3 || longestStreak >= 3,
+        value: bestStreak,
+        target: 3,
       ),
-      Achievement(
+      make(
         id: 'streak_7',
         title: 'Week Warrior',
         description: '7-day streak',
         icon: Icons.whatshot,
-        color: AppColors.error,
-        unlocked: streak >= 7 || longestStreak >= 7,
+        value: bestStreak,
+        target: 7,
       ),
-      Achievement(
+      make(
         id: 'streak_30',
         title: 'Monthly Master',
         description: '30-day streak',
         icon: Icons.diamond,
-        color: AppColors.accentLight,
-        unlocked: streak >= 30 || longestStreak >= 30,
+        value: bestStreak,
+        target: 30,
       ),
-      Achievement(
+      make(
         id: 'total_1000',
         title: 'Thousand Club',
         description: '1,000 total push-ups',
         icon: Icons.military_tech,
-        color: AppColors.primaryForeground,
-        unlocked: total >= 1000,
+        value: total,
+        target: 1000,
       ),
-      Achievement(
+      make(
         id: 'total_5000',
         title: 'Iron Will',
         description: '5,000 total push-ups',
         icon: Icons.shield,
-        color: AppColors.info,
-        unlocked: total >= 5000,
+        value: total,
+        target: 5000,
       ),
-      Achievement(
+      make(
         id: 'total_10000',
         title: 'Push-up Legend',
         description: '10,000 total push-ups',
         icon: Icons.workspace_premium,
-        color: AppColors.warning,
-        unlocked: total >= 10000,
+        value: total,
+        target: 10000,
       ),
-      Achievement(
+      make(
         id: 'days_30',
         title: 'Dedicated',
         description: 'Work out 30 different days',
         icon: Icons.calendar_month,
-        color: AppColors.accent,
-        unlocked: days >= 30,
+        value: days,
+        target: 30,
       ),
-      Achievement(
+      make(
         id: 'days_100',
         title: 'Devoted',
         description: 'Work out 100 different days',
         icon: Icons.verified,
-        color: AppColors.error,
-        unlocked: days >= 100,
+        value: days,
+        target: 100,
       ),
     ];
   }

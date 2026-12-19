@@ -12,7 +12,6 @@ class CalendarHeatMap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final now = DateTime.now();
     final startDate = now.subtract(const Duration(days: 364));
 
@@ -26,7 +25,7 @@ class CalendarHeatMap extends StatelessWidget {
               children: [
                 const AppScreenHeader(title: 'Activity'),
                 const SizedBox(height: 20),
-                _buildLegend(theme),
+                _buildLegend(goal),
                 const SizedBox(height: 20),
                 Expanded(
                   child: SingleChildScrollView(
@@ -42,20 +41,19 @@ class CalendarHeatMap extends StatelessWidget {
     );
   }
 
-  Widget _buildLegend(ThemeData theme) {
+  Widget _buildLegend(int goal) {
+    final target = goal > 0 ? goal : 50;
+    final labelStyle = TextStyle(
+      color: AppColors.textMuted,
+      fontSize: 11,
+      fontWeight: FontWeight.w500,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            'Less',
-            style: TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text('0', style: labelStyle),
           Row(
             children: [
               _legendBox(_heatColorForRatio(0)),
@@ -69,14 +67,7 @@ class CalendarHeatMap extends StatelessWidget {
               _legendBox(_heatColorForRatio(1)),
             ],
           ),
-          Text(
-            'More',
-            style: TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
+          Text('$target+', style: labelStyle),
         ],
       ),
     );
@@ -145,63 +136,83 @@ class CalendarHeatMap extends StatelessWidget {
                 : null;
             lastMonth = weekMonth;
 
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: gutter,
-                    child: monthLabel == null
-                        ? null
-                        : Text(
-                            monthLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.clip,
-                            style: TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 10,
-                              height: 1,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                  ),
-                  ...List.generate(7, (dayIndex) {
-                    final day = week[dayIndex];
-                    final count = log.countFor(day);
-                    final isFuture = day.isAfter(endDate);
-                    if (isFuture) {
-                      return const Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.all(1),
-                          child: SizedBox(height: 12),
-                        ),
-                      );
-                    }
+            final trackedDays = week
+                .where((day) => !day.isAfter(endDate))
+                .toList();
+            final activeDays = trackedDays
+                .where((day) => log.countFor(day) > 0)
+                .length;
+            final weekTotal = trackedDays.fold<int>(
+              0,
+              (sum, day) => sum + log.countFor(day),
+            );
+            final weekLabel = trackedDays.isEmpty
+                ? null
+                : 'Week of ${_formatDate(trackedDays.first)} to '
+                      '${_formatDate(trackedDays.last)}: $activeDays active '
+                      '${activeDays == 1 ? 'day' : 'days'}, '
+                      '$weekTotal push-ups';
 
-                    final reachedGoal = goal > 0 && count >= goal;
-                    final label =
-                        '${_formatDate(day)}: $count push-ups'
-                        '${reachedGoal ? ', goal reached' : ''}';
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(1),
-                        child: Semantics(
-                          label: label,
-                          child: Tooltip(
-                            message: label,
-                            child: Container(
-                              height: 12,
-                              decoration: BoxDecoration(
-                                color: _heatColor(count),
-                                borderRadius: BorderRadius.circular(2),
+            return Semantics(
+              container: true,
+              label: weekLabel,
+              child: ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: gutter,
+                        child: monthLabel == null
+                            ? null
+                            : Text(
+                                monthLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.clip,
+                                style: TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 10,
+                                  height: 1,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                      ),
+                      ...List.generate(7, (dayIndex) {
+                        final day = week[dayIndex];
+                        final count = log.countFor(day);
+                        final isFuture = day.isAfter(endDate);
+                        if (isFuture) {
+                          return const Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.all(1),
+                              child: SizedBox(height: 12),
+                            ),
+                          );
+                        }
+
+                        final reachedGoal = goal > 0 && count >= goal;
+                        final label =
+                            '${_formatDate(day)}: $count push-ups'
+                            '${reachedGoal ? ', goal reached' : ''}';
+                        return Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(1),
+                            child: Tooltip(
+                              message: label,
+                              child: Container(
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: _heatColor(count),
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  }),
-                ],
+                        );
+                      }),
+                    ],
+                  ),
+                ),
               ),
             );
           }),

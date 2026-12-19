@@ -344,7 +344,7 @@ class _CounterScreenState extends State<CounterScreen>
           children: [
             if (showArtwork) ...[
               const WorkoutArtwork(),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
             ],
             _buildCircleCounter(theme, targetReps, circleSize),
             const SizedBox(height: 32),

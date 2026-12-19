@@ -172,7 +172,7 @@ components:
 
 The app should feel like a members' club before opening: dark paneled surfaces, brass fittings, warm paper text, and no one raising their voice. The room is quiet so the one action that matters can be lit. That is the operating principle behind every screen: midnight navy holds the field, aged brass marks what you can act on, and nothing decorative competes with the count.
 
-Density is moderate and deliberate. Home carries a greeting, one hero count, a four-up stat row, three quick actions, a goal card, and four destinations, but the 28-32px section rhythm and the flat glass cards keep it legible. The workout screen strips down to a 280px circle and a three-button control row; on tall portrait screens it adds one panoramic engraved push-up card above the circle, while landscape and short portrait screens omit the card so the count stays dominant. Charts and calendars stay matte: no gridlines fighting the data, no bright categorical colors.
+Density is moderate and deliberate. Home carries a greeting, one hero count with inline goal editing, a four-up neutral stat row, three quick actions, and four destinations, but the 28-32px section rhythm and the flat glass cards keep it legible. The workout screen strips down to a 280px circle and a three-button control row; on tall portrait screens it adds one quiet frameless push-up band above the circle, while landscape and short portrait screens omit the band so the count stays dominant. Charts and calendars stay matte: no gridlines fighting the data, no bright categorical colors.
 
 The type is one family doing all the work. Display sizes are set heavy and tight, as if engraved; labels are small, letterspaced, and uppercase when they label a section. The result should read hushed, disciplined, and premium, never like a neon gym, a confetti streak animation, or default Material blue.
 
@@ -219,6 +219,8 @@ Aged brass on midnight navy: two warm accents over cool, near-black surfaces, wi
 
 ### Named Rules
 **The Brass Is For Action Rule.** Brass appears only where the user can act or where progress is measured. It should cover no more than about a tenth of any screen; its rarity is what makes the gold action read.
+
+**The Paper By Default Rule.** Ordinary numbers, labels, and secondary metrics use warm paper or the dim/muted paper tones. Never assign a different hue to each stat or preset card; brass marks progress or selection, sage marks goal completion, and rose marks errors or destructive actions.
 
 **The Midnight Is Not Ink Rule.** `navy-panel`, `navy-raised`, and `navy-deep` are fills, never text or icon colors on dark surfaces. Use `brass`, `paper`, or `navy-foreground` when something must be read.
 
@@ -282,6 +284,12 @@ Gently tailored rectangles. Corners run 12px for chips and small tiles, 16px for
 
 Restrained and tactile: matte surfaces, quiet edges, one brass action per screen, and press feedback on anything tappable.
 
+### Data Summaries
+- **No stat-card strips by default.** Secondary screens use inline metrics next to the content they summarize: Progress pairs large `TOTAL` and `DAILY AVG` figures with a `Best day`/`Streak` line above the chart; Body Weight pairs `LATEST` weight with `TODAY` reps and estimated kg lifted above the chart.
+- **Neutral numbers.** Summary values use paper, with dim-paper uppercase labels; data color is reserved for semantic chart states (sage for goal met, brass for today, slate for ordinary bars).
+- **Badge progress.** Achievements removes the duplicate stat row; locked badges carry a 3px brass progress bar and a `current / target` label.
+- **Low-emphasis destructive actions.** Reset sits as a text button after recent activity, never beside the primary `+1`/`+10` quick actions.
+
 ### Buttons
 - **Shape:** 16px radius for filled and outlined; pill for segmented "skip" controls.
 - **Primary:** brass fill (`#B8963E`), Night text, 16px/24px padding, label 13-15px at 700. Used once per screen: Finish workout, Save, Start workout (accent gradient with a gold glow).
@@ -315,13 +323,13 @@ Restrained and tactile: matte surfaces, quiet edges, one brass action per screen
 A 280px `night-surface` disc with a 260px, 8px brass progress arc, a 220px inner disc, the total in 80px display weight, the word "reps" in 14px letterspaced caps, and a "Tap to add" pill when the sensor is unavailable. The disc scales 0.97-1.03 in a 1.2s loop while the sensor is live, and stops when animations are disabled.
 
 ### Signature: Workout Artwork
-A 120px-high card spanning the content width (20px side padding) above the portrait rep circle, with 20px radius and a 1px warm-paper hairline at 6% alpha. It displays the bundled 1280x533 engraving `assets/images/workout_pushup.webp`: warm-paper linework with brass shadows on a midnight navy field. The image uses `BoxFit.contain` over a `#09101F` backdrop that matches the artwork navy, so hands, feet, and the floor line are never cropped as the card widens. Shown only when the viewport is portrait and at least 760 logical pixels tall; never shown in landscape or on shorter portrait screens, never tappable. Exposed to accessibility as an image labeled "Illustration of an athlete doing a push-up".
+A frameless 96px-high band spanning the content width (20px side padding) above the portrait rep circle, with 20px radius and no hairline border. It displays the bundled 1280x533 engraving `assets/images/workout_pushup.webp` at 86% opacity: warm-paper linework with brass shadows on a midnight navy field. The image uses `BoxFit.contain` over a `#09101F` backdrop that matches the artwork navy, so hands, feet, and the floor line are never cropped as the band widens, and the artwork stays quieter than the rep disc. Shown only when the viewport is portrait and at least 760 logical pixels tall; never shown in landscape or on shorter portrait screens, never tappable. Exposed to accessibility as an image labeled "Illustration of an athlete doing a push-up".
 
 ### Signature: Launcher Icon
 A bold brass (`#B8963E` to `#D4B86A`) side-view push-up silhouette with one rep arc on a midnight navy rounded square. Legacy icons use a 22.5% corner radius; adaptive foreground and monochrome layers keep the emblem inside the central safe zone on transparent backgrounds, with `#14294A` as the adaptive background color.
 
 ### Signature: Hero Panel
-A 24px-radius panel filled with the primary navy gradient (or the navy-to-brass hero gradient at goal), 40px vertical padding, a small translucent "Today"/"Goal reached" pill, the 72px count, "of N push-ups" at 75% white, and a 5px white progress track. This is the only large surface allowed a glow.
+A 24px-radius panel filled with the primary navy gradient (or the navy-to-brass hero gradient at goal), 40px vertical padding, a small translucent "Today"/"Goal reached" pill, the 72px count, "of N push-ups" at 75% white, a 5px white progress track, and a compact 48dp translucent `Edit goal` pill. This is the only large surface allowed a glow, and it replaces the separate duplicate daily-goal card.
 
 ## Do's and Don'ts
 

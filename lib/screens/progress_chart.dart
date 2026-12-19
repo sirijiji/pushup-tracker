@@ -35,20 +35,9 @@ class ProgressChart extends StatelessWidget {
               children: [
                 const AppScreenHeader(title: 'Progress'),
                 const SizedBox(height: 8),
-                _buildSummaryCards(theme, counts),
+                _buildSummary(theme, days, counts),
                 const SizedBox(height: 24),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Last 14 days',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
+                _buildSectionHeader(theme, days),
                 const SizedBox(height: 12),
                 Expanded(
                   child: Padding(
@@ -64,7 +53,7 @@ class ProgressChart extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryCards(ThemeData theme, List<int> counts) {
+  Widget _buildSummary(ThemeData theme, List<DateTime> days, List<int> counts) {
     final total = counts.fold<int>(0, (a, b) => a + b);
     final avg = counts.isNotEmpty ? (total / counts.length).round() : 0;
     final best = counts.isNotEmpty
@@ -72,51 +61,71 @@ class ProgressChart extends StatelessWidget {
         : 0;
     final streak = _calculateStreak(counts);
 
+    Widget metric(String label, String value) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(letterSpacing: 1.2),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1.2,
+              height: 1.05,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: ResponsiveColumns(
-        columns: 4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _summaryCard(theme, 'Total', '$total', AppColors.primaryForeground),
-          _summaryCard(theme, 'Avg', '$avg', AppColors.accent),
-          _summaryCard(theme, 'Best', '$best', AppColors.warning),
-          _summaryCard(theme, 'Streak', '$streak', AppColors.success),
+          Row(
+            children: [
+              metric('TOTAL', '$total'),
+              const SizedBox(width: 32),
+              metric('DAILY AVG', '$avg'),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Best day $best · Streak $streak ${streak == 1 ? 'day' : 'days'}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _summaryCard(
-    ThemeData theme,
-    String label,
-    String value,
-    Color color,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-      decoration: AppDecorations.glass(
-        borderColor: color.withValues(alpha: 0.15),
-      ),
-      child: Column(
+  Widget _buildSectionHeader(ThemeData theme, List<DateTime> days) {
+    final formatter = DateFormat('MMM d');
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
           Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelMedium,
+            'LAST 14 DAYS',
+            style: theme.textTheme.titleSmall?.copyWith(letterSpacing: 1.5),
+          ),
+          Text(
+            '${formatter.format(days.first)} to ${formatter.format(days.last)}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+            ),
           ),
         ],
       ),
@@ -222,15 +231,17 @@ class ProgressChart extends StatelessWidget {
                       return const SizedBox.shrink();
                     }
                     final day = days[index];
-                    final isMonday = day.weekday == 1;
-                    final isToday = day == DayLog.dateKey(DateTime.now());
-                    if (!isMonday && !isToday && index != 0) {
+                    final isToday = index == days.length - 1;
+                    final isMid = index == days.length ~/ 2;
+                    if (index != 0 && !isMid && !isToday) {
                       return const SizedBox.shrink();
                     }
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 8),
+                    return SideTitleWidget(
+                      meta: meta,
+                      space: 8,
+                      fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                       child: Text(
-                        isToday ? 'T' : DateFormat('E').format(day),
+                        isToday ? 'Today' : DateFormat('MMM d').format(day),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: isToday

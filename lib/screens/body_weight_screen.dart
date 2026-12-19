@@ -94,7 +94,7 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
                     child: Column(
                       children: [
                         const SizedBox(height: 16),
-                        _buildSummaryCards(
+                        _buildSummary(
                           theme,
                           latestWeight,
                           todayCount,
@@ -103,9 +103,11 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
                         const SizedBox(height: 20),
                         _buildLogInput(theme),
                         const SizedBox(height: 20),
-                        if (_bodyWeight.entries.isNotEmpty)
-                          _buildChart(theme)
-                        else
+                        if (_bodyWeight.entries.isNotEmpty) ...[
+                          _buildChart(theme),
+                          const SizedBox(height: 20),
+                          _buildRecentEntries(theme),
+                        ] else
                           _buildEmptyState(theme),
                       ],
                     ),
@@ -119,7 +121,7 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
     );
   }
 
-  Widget _buildSummaryCards(
+  Widget _buildSummary(
     ThemeData theme,
     double? latest,
     int todayCount,
@@ -127,72 +129,69 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: ResponsiveColumns(
-        columns: 3,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          _card(
-            theme,
-            'Weight',
-            latest != null ? '${latest.toStringAsFixed(1)} kg' : '--',
-            Icons.monitor_weight,
-            AppColors.primaryForeground,
-          ),
-          _card(
-            theme,
-            'Today',
-            '$todayCount reps',
-            Icons.fitness_center,
-            AppColors.accent,
-          ),
-          _card(
-            theme,
-            'Volume',
-            volume != null ? '${volume.toStringAsFixed(0)} kg' : '--',
-            Icons.scale,
-            AppColors.warning,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _card(
-    ThemeData theme,
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-      decoration: AppDecorations.glass(
-        borderColor: color.withValues(alpha: 0.15),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: AppDecorations.iconPill(color: color),
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const SizedBox(height: 8),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'LATEST',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    latest != null ? '${latest.toStringAsFixed(1)} kg' : '--',
+                    style: const TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -1.2,
+                      height: 1.05,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelMedium,
+          const SizedBox(width: 24),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  'TODAY',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '$todayCount reps',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  volume != null
+                      ? '${volume.toStringAsFixed(0)} kg lifted'
+                      : 'Add weight to estimate load',
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -287,12 +286,73 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
             Text('No weight data yet', style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'Log your weight to track volume\nand relative strength',
+              'Log your weight to estimate the load you lift each day.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildRecentEntries(ThemeData theme) {
+    final sorted = _bodyWeight.entries.entries.toList()
+      ..sort((a, b) => b.key.compareTo(a.key));
+    final recent = sorted.take(5).toList();
+    final today = DayLog.dateKey(DateTime.now());
+    final dateFormatter = DateFormat('EEE, MMM d');
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'RECENT WEIGH-INS',
+            style: theme.textTheme.titleSmall?.copyWith(letterSpacing: 1.5),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            decoration: AppDecorations.glass(),
+            child: Column(
+              children: [
+                for (var i = 0; i < recent.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            recent[i].key == today
+                                ? 'Today'
+                                : dateFormatter.format(recent[i].key),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${recent[i].value.toStringAsFixed(1)} kg',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -304,12 +364,18 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
       return FlSpot(e.key.toDouble(), e.value.value);
     }).toList();
 
-    final minY = spots.map((s) => s.y).reduce((a, b) => a < b ? a : b);
-    final maxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
-    final range = maxY - minY;
+    final rawMinY = spots.map((s) => s.y).reduce((a, b) => a < b ? a : b);
+    final rawMaxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
+    final range = rawMaxY - rawMinY;
     // A single entry (range 0) and tight ranges still need vertical breathing
     // room, otherwise the line sits on an axis edge.
-    final pad = range == 0 ? math.max(maxY * 0.05, 1.0) : range * 0.15;
+    final pad = range == 0 ? math.max(rawMaxY * 0.05, 1.0) : range * 0.15;
+    final chartMinY = (rawMinY - pad).floorToDouble();
+    final chartMaxY = (rawMaxY + pad).ceilToDouble();
+    final yInterval = math.max(
+      1.0,
+      ((chartMaxY - chartMinY) / 4).ceilToDouble(),
+    );
     final dateFormatter = DateFormat('MMM d');
     final summary =
         'Line chart of body weight with ${sorted.length} '
@@ -318,8 +384,8 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
         '${sorted.first.value.toStringAsFixed(1)} kilograms to '
         '${dateFormatter.format(sorted.last.key)} at '
         '${sorted.last.value.toStringAsFixed(1)} kilograms. '
-        'Lowest ${minY.toStringAsFixed(1)} kilograms, highest '
-        '${maxY.toStringAsFixed(1)} kilograms.';
+        'Lowest ${rawMinY.toStringAsFixed(1)} kilograms, highest '
+        '${rawMaxY.toStringAsFixed(1)} kilograms.';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -329,7 +395,10 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Weight Trend', style: theme.textTheme.titleSmall),
+            Text(
+              'WEIGHT TREND',
+              style: theme.textTheme.titleSmall?.copyWith(letterSpacing: 1.5),
+            ),
             const SizedBox(height: 12),
             SizedBox(
               height: 240,
@@ -339,11 +408,12 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
                 excludeSemantics: true,
                 child: LineChart(
                   LineChartData(
-                    minY: minY - pad,
-                    maxY: maxY + pad,
+                    minY: chartMinY,
+                    maxY: chartMaxY,
                     gridData: FlGridData(
                       show: true,
                       drawVerticalLine: false,
+                      horizontalInterval: yInterval,
                       getDrawingHorizontalLine: (value) => FlLine(
                         color: AppColors.surfaceLight.withValues(alpha: 0.5),
                         strokeWidth: 1,
@@ -359,17 +429,59 @@ class _BodyWeightScreenState extends State<BodyWeightScreen> {
                       leftTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          reservedSize: 40,
-                          getTitlesWidget: (value, meta) => Text(
-                            value.toStringAsFixed(0),
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              fontSize: 10,
+                          reservedSize: 32,
+                          interval: yInterval,
+                          minIncluded: false,
+                          maxIncluded: false,
+                          getTitlesWidget: (value, meta) => SideTitleWidget(
+                            meta: meta,
+                            space: 6,
+                            child: Text(
+                              value.toStringAsFixed(0),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                      bottomTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
+                      bottomTitles: AxisTitles(
+                        sideTitles: SideTitles(
+                          showTitles: true,
+                          reservedSize: 26,
+                          interval: 1,
+                          getTitlesWidget: (value, meta) {
+                            final index = value.round();
+                            if (value != index.toDouble() ||
+                                index < 0 ||
+                                index >= sorted.length) {
+                              return const SizedBox.shrink();
+                            }
+                            final isFirst = index == 0;
+                            final isLast = index == sorted.length - 1;
+                            final isMiddle =
+                                sorted.length > 2 &&
+                                index == sorted.length ~/ 2;
+                            if (!isFirst && !isMiddle && !isLast) {
+                              return const SizedBox.shrink();
+                            }
+                            return SideTitleWidget(
+                              meta: meta,
+                              space: 6,
+                              fitInside: SideTitleFitInsideData.fromTitleMeta(
+                                meta,
+                              ),
+                              child: Text(
+                                dateFormatter.format(sorted[index].key),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                     borderData: FlBorderData(show: false),

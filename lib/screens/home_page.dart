@@ -219,13 +219,6 @@ class _HomePageState extends State<HomePage> {
                         const SizedBox(height: 28),
                         _buildQuickActions(theme),
                         const SizedBox(height: 28),
-                        _buildGoalCard(
-                          theme,
-                          todayCount,
-                          goalReached,
-                          progress,
-                        ),
-                        const SizedBox(height: 28),
                         _buildQuickAccessGrid(theme),
                         const SizedBox(height: 36),
                         _buildSectionHeader(theme, 'Recent Activity'),
@@ -235,8 +228,29 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
                   sliver: _buildHistoryList(theme),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
+                    child: Center(
+                      child: TextButton.icon(
+                        onPressed: _resetToday,
+                        icon: const Icon(Icons.restart_alt, size: 18),
+                        label: const Text('Reset today'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.error,
+                          minimumSize: const Size(48, 48),
+                          textStyle: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -419,6 +433,43 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
+          const SizedBox(height: 10),
+          PressableScale(
+            label: 'Edit daily goal',
+            onTap: _editGoal,
+            child: SizedBox(
+              height: 48,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: AppColors.background.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.12),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Edit goal',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.edit,
+                      size: 15,
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -432,109 +483,15 @@ class _HomePageState extends State<HomePage> {
     }).reduce((a, b) => a + b);
 
     final items = [
-      _StatItem('${stats.currentStreak}', 'Streak', AppColors.warning),
-      _StatItem('$thisWeekTotal', 'This week', AppColors.accent),
-      _StatItem('${stats.bestDay}', 'Best day', AppColors.success),
-      _StatItem('${stats.totalPushUps}', 'Total', AppColors.info),
+      _StatItem('${stats.currentStreak}', 'Streak'),
+      _StatItem('$thisWeekTotal', 'This week'),
+      _StatItem('${stats.bestDay}', 'Best day'),
+      _StatItem('${stats.totalPushUps}', 'Total'),
     ];
 
     return ResponsiveColumns(
       columns: 4,
       children: [for (final item in items) _StatTile(theme, item)],
-    );
-  }
-
-  Widget _buildGoalCard(
-    ThemeData theme,
-    int todayCount,
-    bool goalReached,
-    double progress,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: AppDecorations.glass(
-        borderColor: goalReached
-            ? AppColors.success.withValues(alpha: 0.2)
-            : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: AppDecorations.iconPill(
-                  color: goalReached ? AppColors.success : AppColors.accent,
-                ),
-                child: Icon(
-                  goalReached ? Icons.check_circle : Icons.flag,
-                  color: goalReached ? AppColors.success : AppColors.accent,
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Daily Goal', style: theme.textTheme.labelMedium),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$todayCount / $_goal',
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ],
-                ),
-              ),
-              AppIconButton(
-                icon: Icons.edit,
-                label: 'Edit daily goal',
-                size: 18,
-                onPressed: _editGoal,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 4,
-              backgroundColor: AppColors.surfaceLight,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                goalReached ? AppColors.success : AppColors.accent,
-              ),
-            ),
-          ),
-          if (goalReached) ...[
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.success.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.emoji_events, color: AppColors.success, size: 16),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Amazing! Keep pushing!',
-                    style: TextStyle(
-                      color: AppColors.success,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 
@@ -584,27 +541,22 @@ class _HomePageState extends State<HomePage> {
         Row(
           children: [
             Expanded(
-              child: _buildSecondaryButton(
-                onPressed: () => _addPushUps(1),
-                label: '+1',
+              child: SizedBox(
+                height: 56,
+                child: _buildSecondaryButton(
+                  onPressed: () => _addPushUps(1),
+                  label: '+1',
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildSecondaryButton(
-                onPressed: () => _addPushUps(10),
-                label: '+10',
-              ),
-            ),
-            const SizedBox(width: 12),
-            SizedBox(
-              height: 56,
-              child: AppIconButton(
-                icon: Icons.restart_alt,
-                label: 'Reset today',
-                color: AppColors.error,
-                background: AppColors.error.withValues(alpha: 0.1),
-                onPressed: _resetToday,
+              child: SizedBox(
+                height: 56,
+                child: _buildSecondaryButton(
+                  onPressed: () => _addPushUps(10),
+                  label: '+10',
+                ),
               ),
             ),
           ],
@@ -648,26 +600,21 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildQuickAccessGrid(ThemeData theme) {
     final items = [
-      _GridItem(
-        Icons.calendar_month,
-        'Calendar',
-        AppColors.primaryForeground,
-        () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => CalendarHeatMap(log: _log, goal: _goal),
-            ),
-          );
-        },
-      ),
-      _GridItem(Icons.emoji_events, 'Badges', AppColors.warning, () {
+      _GridItem(Icons.calendar_month, 'Calendar', () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CalendarHeatMap(log: _log, goal: _goal),
+          ),
+        );
+      }),
+      _GridItem(Icons.emoji_events, 'Badges', () {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => AchievementsScreen(stats: Stats(_log)),
           ),
         );
       }),
-      _GridItem(Icons.monitor_weight, 'Weight', AppColors.accent, () {
+      _GridItem(Icons.monitor_weight, 'Weight', () {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => BodyWeightScreen(
@@ -677,7 +624,7 @@ class _HomePageState extends State<HomePage> {
           ),
         );
       }),
-      _GridItem(Icons.fitness_center, 'Presets', AppColors.info, () {
+      _GridItem(Icons.fitness_center, 'Presets', () {
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => WorkoutPresetsScreen(store: widget.store),
@@ -717,8 +664,14 @@ class _HomePageState extends State<HomePage> {
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: AppDecorations.iconPill(color: item.color),
-              child: Icon(item.icon, color: item.color, size: 18),
+              decoration: AppDecorations.iconPill(
+                color: AppColors.primaryForeground,
+              ),
+              child: Icon(
+                item.icon,
+                color: AppColors.primaryForeground,
+                size: 18,
+              ),
             ),
             const SizedBox(height: 10),
             Text(
@@ -880,10 +833,9 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _StatItem {
-  const _StatItem(this.value, this.label, this.color);
+  const _StatItem(this.value, this.label);
   final String value;
   final String label;
-  final Color color;
 }
 
 class _StatTile extends StatelessWidget {
@@ -902,10 +854,10 @@ class _StatTile extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               item.value,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: item.color,
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -928,9 +880,8 @@ class _StatTile extends StatelessWidget {
 }
 
 class _GridItem {
-  const _GridItem(this.icon, this.label, this.color, this.onTap);
+  const _GridItem(this.icon, this.label, this.onTap);
   final IconData icon;
   final String label;
-  final Color color;
   final VoidCallback onTap;
 }

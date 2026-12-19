@@ -48,6 +48,36 @@ void main() {
     expect(find.text('of 50 push-ups'), findsOneWidget);
   });
 
+  testWidgets('home edits the goal in the hero and keeps reset low-emphasis', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(432, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final handle = tester.ensureSemantics();
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(PushUpTrackerApp(store: LogStore(prefs)));
+
+    expect(find.text('Daily Goal'), findsNothing);
+    expect(find.bySemanticsLabel('Edit daily goal'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Reset today'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Reset today'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset today?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    handle.dispose();
+  });
+
   testWidgets('home shortcuts expose tap actions to screen readers', (
     tester,
   ) async {
